@@ -593,6 +593,8 @@ export interface CloudProjectsSnapshot {
 }
 
 export interface AccountStatus {
+  provider?: 'gns'
+  name?: string
   /** gsk is installed and logged in */
   loggedIn: boolean
   email?: string

@@ -966,6 +966,7 @@ function AccountEntry({
       )}
       {!settingsOpen && waiting && authUrl && (
         <div className="login-hint" role="status">
+          <strong>{new URL(authUrl).searchParams.get('code')}</strong>
           <button className="login-hint-open" onClick={openLoginUrl}>
             {t('loginOpenShort')}
           </button>
@@ -1542,9 +1543,9 @@ export function Home() {
   // load, login, logout), keeping the greeting name and the nav entry in sync
   const handleAccountStatus = useCallback((s: AccountStatus | null) => {
     const on = s?.loggedIn ?? false
-    setLoggedIn(on)
+    setLoggedIn(on && s?.provider !== 'gns')
     if (!on) setCloudMode(false)
-    const name = on ? (s?.email ?? '').split('@')[0] : ''
+    const name = on ? (s?.name || (s?.email ?? '').split('@')[0]) : ''
     setAccountName(name ? name[0].toUpperCase() + name.slice(1) : '')
   }, [])
   const [greetAskKey] = useState(
@@ -3459,7 +3460,11 @@ export function Home() {
         style={sidebarWidth === null ? undefined : { width: sidebarWidth }}
       >
         <div className="sidebar-logo">
-          <img className="logo-lockup" src={logoLockup} alt="GenOffice" />
+          <img
+            className="logo-lockup"
+            src={logoLockup}
+            alt="Ocal Office by Gaming Network Studio"
+          />
         </div>
         <nav className="sidebar-nav">
           <button
