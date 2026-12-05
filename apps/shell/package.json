@@ -1,9 +1,9 @@
 {
   "name": "@genoffice/shell",
   "productName": "Ocal Office",
-  "version": "0.14.0",
+  "version": "0.12.56",
   "license": "Apache-2.0",
-  "homepage": "https://github.com/genspark-ai/genoffice",
+  "homepage": "https://github.com/neelkanth-patel26/ocal-office",
   "private": true,
   "description": "Unified Ocal Office shell: one app hosting the docs and sheets modules behind a home/launcher window",
   "main": "out/main/index.js",
@@ -17,7 +17,9 @@
     "start": "electron-vite build && electron .",
     "dist:mac": "npm run notices && electron-vite build && electron-builder --mac",
     "dist:win": "npm run notices && electron-vite build && electron-builder --win",
-    "dist:linux": "npm run notices && electron-vite build && electron-builder --linux"
+    "dist:linux": "npm run notices && electron-vite build && electron-builder --linux",
+    "build-inno": "powershell -ExecutionPolicy Bypass -File ../../build-dist.ps1",
+    "deploy-release": "powershell -ExecutionPolicy Bypass -File ../../deploy_release.ps1"
   },
   "devDependencies": {
     "@genoffice/agent-core": "*",

@@ -795,8 +795,8 @@ const config = {
     // so apt sees the new packages as the same lineage. Homepage comes from
     // package.json "homepage"; the Package field is pinned in the deb block
     // below (packageName is a per-target option, rejected here by the schema).
-    maintainer: 'Mainfunc, Inc. <team@genspark.ai>',
-    vendor: 'Mainfunc, Inc. <team@genspark.ai>',
+    maintainer: 'Gaming Network Studio',
+    vendor: 'Gaming Network Studio',
     category: 'Office',
     // Icon SET directory, not the single 1024px png: electron-builder does
     // not resize a lone png, so deb/rpm would install only
@@ -960,6 +960,15 @@ if (updateUrl) {
       provider: 'generic',
       url: updateUrl.replace(/\/+$/, ''),
       channel: 'latest',
+    },
+  ]
+} else {
+  config.publish = [
+    {
+      provider: 'github',
+      owner: 'neelkanth-patel26',
+      repo: 'ocal-office',
+      releaseType: 'release',
     },
   ]
 }

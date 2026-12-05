@@ -1,0 +1,7 @@
+{
+  "tag_name": "v0.12.56",
+  "name": "Ocal Office v0.12.56 Stable",
+  "body": "## Ocal Office v0.12.56 — Release Notes\n\n### Account & Ecosystem\n* **GNS Account Integration**: Sign in with your Gaming Network Studio account directly through `gamingnetworkstudio.com/ocal-office`.\n* **Clean AI Configuration**: Streamlined BYOK support for Codex CLI, Claude, OpenAI, Gemini, DeepSeek, OpenRouter, and custom OpenAI-compatible endpoints.\n\n### UI & Experience\n* **Cleaner Home & Editor UI**: Refined quick-create cards, flush tab bar styling, light-mode Ocal AI icon, and polished Integrations & Skills panes.\n* **General Ask AI**: Ask AI works both with starred knowledge-base files and for general questions.\n\n### Release Artifacts\n* `Ocal-Office-0.12.56-Setup.exe` (Win32 Inno Setup Installer)\n",
+  "draft": false,
+  "prerelease": false
+}

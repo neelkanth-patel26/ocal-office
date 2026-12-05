@@ -17,9 +17,9 @@ export const en = {
   aiQcPageSkipped: 'Page {n}: automatic layout check skipped',
   aiQcStopped: 'Layout check stopped',
   aiQcCapped: '{count} more page(s) not checked (per-run cap)',
-  aiGskLoginBtn: 'Sign in to Genspark',
-  aiGskLoginOk: 'Signed in to Genspark',
-  aiPanelTitle: 'Genspark',
+  aiGskLoginBtn: 'Sign in to GNS',
+  aiGskLoginOk: 'Signed in to GNS',
+  aiPanelTitle: 'Ocal AI',
   aiOpenAssistant: 'Open AI assistant',
   aiFactCheckBtn: 'AI Fact Check',
   aiFactCheckPrompt:

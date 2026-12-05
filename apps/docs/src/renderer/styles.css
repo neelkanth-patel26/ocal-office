@@ -5518,8 +5518,10 @@ th[data-rev-fmt] {
   margin: 0 auto 6px;
   background: var(--docs-ruler-bg);
   border: 1px solid var(--docs-ruler-border);
-  border-radius: 2px;
-  font-size: 9px;
+  border-radius: 5px;
+  box-shadow: 0 1px 2px rgb(0 0 0 / 4%);
+  font-size: 9.5px;
+  font-weight: 500;
   color: var(--docs-ruler-ink);
   user-select: none;
   overflow: hidden;
@@ -5734,8 +5736,10 @@ th[data-rev-fmt] {
   box-sizing: border-box;
   background: var(--docs-ruler-bg);
   border: 1px solid var(--docs-ruler-border);
-  border-radius: 2px;
-  font-size: 9px;
+  border-radius: 5px;
+  box-shadow: 0 1px 2px rgb(0 0 0 / 4%);
+  font-size: 9.5px;
+  font-weight: 500;
   color: var(--docs-ruler-ink);
   user-select: none;
   overflow: hidden;
@@ -12443,30 +12447,43 @@ body.docs-crop-active
 .status-views {
   display: flex;
   align-items: center;
-  gap: 2px;
-  margin-right: 6px;
+  gap: 3px;
+  margin-right: 10px;
 }
 
 .status-view-btn {
-  border: none;
+  border: 1px solid transparent;
   background: none;
-  color: inherit;
-  width: 20px;
-  height: 20px;
-  border-radius: 3px;
+  color: var(--ink);
+  opacity: 0.78;
+  height: 21px;
+  padding: 0 7px;
+  gap: 4px;
+  border-radius: 5px;
+  font-size: 11px;
+  font-weight: 500;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   cursor: pointer;
+  transition:
+    background 0.12s,
+    border-color 0.12s,
+    color 0.12s,
+    opacity 0.12s;
 }
 
 .status-view-btn:hover {
+  opacity: 1;
   background: var(--docs-statusbar-hover);
 }
 
 .status-view-btn.on {
+  opacity: 1;
+  border-color: var(--border);
   background: var(--active-bg);
   color: var(--accent);
+  font-weight: 600;
 }
 
 /* ================= modal ================= */

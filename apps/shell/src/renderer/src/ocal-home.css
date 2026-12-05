@@ -1,0 +1,272 @@
+/* Compact, theme-aware desktop home. Editors retain their own styling. */
+.ocal-workbench .sidebar {
+  padding: 18px 12px 12px;
+  background: var(--surface);
+  border-color: var(--border);
+}
+.ocal-workbench .sidebar-nav {
+  gap: 3px;
+}
+.ocal-workbench .nav-item {
+  min-height: 36px;
+  padding: 8px 10px;
+  border-radius: 6px;
+  font-size: 13px;
+  outline: none;
+}
+.ocal-workbench .nav-item:focus-visible {
+  box-shadow: inset 0 0 0 1px var(--border-hover);
+}
+.ocal-workbench .nav-item.active {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+.ocal-workbench .nav-item.active svg {
+  color: var(--accent);
+}
+.ocal-workbench .nav-count {
+  font-size: 11px;
+  background: transparent;
+}
+.ocal-workbench .sidebar-divider {
+  margin: 18px 6px;
+}
+.ocal-workbench .account-btn {
+  padding: 10px;
+  border: 0;
+  border-radius: 5px;
+  background: transparent;
+}
+.ocal-workbench .account-btn:hover {
+  background: var(--bg-hover);
+}
+.ocal-workbench .account-avatar {
+  border-radius: 6px;
+}
+.ocal-workbench .ocal-home-content {
+  padding: 24px 30px 32px;
+  background: var(--surface);
+  container-type: inline-size;
+}
+.ocal-home-content > section {
+  width: 100%;
+  max-width: none;
+  margin-inline: 0;
+}
+.ocal-home-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 28px;
+}
+.ocal-home-toolbar h1 {
+  margin: 0;
+  color: var(--text-primary);
+  font-size: 22px;
+  font-weight: 600;
+  letter-spacing: -0.025em;
+}
+.ocal-open-file {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 32px;
+  padding: 6px 12px;
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  background: var(--surface);
+  color: var(--text-primary);
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+.ocal-open-file:hover {
+  background: var(--bg-hover);
+  border-color: var(--border-hover);
+}
+.ocal-open-file:focus-visible,
+.ocal-home-content .quick-card:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.ocal-section-title {
+  margin: 0 0 12px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+.ocal-home-content .quick-cards {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(110px, 170px));
+  gap: 10px;
+}
+.ocal-home-content .quick-card {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 11px;
+  min-height: 62px;
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--surface);
+  color: var(--text-primary);
+  box-shadow: none;
+  transition:
+    background 0.12s,
+    border-color 0.12s;
+}
+.ocal-home-content .quick-card:hover {
+  background: var(--bg-hover);
+  border-color: var(--border-hover);
+  transform: none;
+  box-shadow: none;
+}
+.quick-icon-wrap {
+  display: inline-flex;
+  flex-shrink: 0;
+}
+.ocal-home-content .quick-icon-wrap svg {
+  width: 25px;
+  height: 25px;
+}
+.ocal-home-content .quick-title {
+  font-size: 12px;
+  font-weight: 600;
+}
+.ocal-home-content .quick-sub {
+  font-size: 10px;
+  margin-top: 2px;
+}
+.ocal-home-content .recents {
+  margin-top: 30px;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+.ocal-home-content .recents-toolbar {
+  top: -24px;
+  gap: 14px;
+  padding: 0 0 12px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+}
+.ocal-home-content .recents-heading {
+  order: -2;
+  flex: 1;
+  transform: none;
+  gap: 8px;
+}
+.ocal-home-content .recents-heading .section-label {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text-primary);
+  letter-spacing: 0;
+}
+.ocal-home-content .file-count {
+  font-size: 11px;
+  font-weight: 400;
+  background: none;
+  color: var(--text-tertiary);
+}
+.ocal-home-content .file-search-group {
+  order: -1;
+  margin-inline-start: auto;
+}
+.ocal-home-content .toolbar-filters {
+  flex-basis: 100%;
+}
+.ocal-home-content .filter-pills {
+  min-height: 28px;
+  height: auto;
+  gap: 4px;
+  padding: 0;
+  flex-wrap: wrap;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+}
+.ocal-home-content .filter-pill {
+  padding: 5px 10px;
+  font-size: 12px;
+  border-radius: 4px;
+  color: var(--text-secondary);
+}
+.ocal-home-content .filter-pill.active {
+  background: var(--bg-hover);
+  color: var(--text-primary);
+  box-shadow: none;
+}
+.ocal-home-content .recent-columns {
+  background: transparent;
+  font-size: 11px;
+  color: var(--text-tertiary);
+  border-bottom: 1px solid var(--border);
+}
+.ocal-home-content .recent-item {
+  min-height: 48px;
+  border-radius: 4px;
+}
+.ocal-home-content .proj-empty {
+  min-height: 160px;
+  margin: 0;
+  padding: 30px 16px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  flex: none;
+  row-gap: 12px;
+}
+.ocal-home-content .proj-empty-icon {
+  width: 28px;
+  height: 28px;
+  opacity: 0.65;
+}
+.ocal-home-content .empty-hint {
+  max-width: 420px;
+  font-size: 12px;
+  line-height: 1.7;
+  color: var(--text-tertiary);
+}
+.ocal-home-content .recents:has(.proj-empty) {
+  flex: none;
+}
+.ocal-workbench .login-hint {
+  flex-wrap: wrap;
+}
+.ocal-workbench .login-hint > strong {
+  flex-basis: 100%;
+  padding: 8px;
+  text-align: center;
+  letter-spacing: 0.14em;
+  font-size: 16px;
+}
+@container (max-width: 780px) {
+  .ocal-home-content .quick-cards {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+@container (max-width: 480px) {
+  .ocal-home-content .quick-cards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .ocal-home-content .file-search-group {
+    flex-basis: 100%;
+  }
+  .ocal-home-toolbar h1 {
+    font-size: 19px;
+  }
+}
+@media (max-width: 900px) {
+  .ocal-workbench .ocal-home-content {
+    padding: 20px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ocal-home-content .quick-card {
+    transition: none;
+  }
+}

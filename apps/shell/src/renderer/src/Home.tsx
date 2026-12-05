@@ -4,7 +4,6 @@ import type {
   PointerEvent as ReactPointerEvent,
   ReactElement,
 } from 'react'
-import logoLockup from './assets/genoffice-logo.svg'
 import { KbAskPanel } from './KbAskPanel'
 import { FileBadge } from './file-badge'
 import { placeFolderMenu } from './folder-menu-position'
@@ -47,16 +46,6 @@ declare global {
 
 /** page size of the home list; scrolling to the bottom auto-loads the next page */
 const PAGE_SIZE = 50
-
-/** greeting sublines on the home page: one is picked at random on entry */
-const GREET_ASK_KEYS = [
-  'greetAsk1',
-  'greetAsk2',
-  'greetAsk3',
-  'greetAsk4',
-  'greetAsk5',
-  'greetAsk6',
-] as const satisfies readonly StringKey[]
 
 /* Formats the open-local card advertises. Too long for the card at any window
    width, so it ellipsizes and a hover ScreenTip carries the full list. Keep in
@@ -1058,13 +1047,12 @@ function AccountEntry({
         <span className="account-text">
           <span className="account-name">
             {loggedIn
-              ? email
-                ? email.split('@')[0]
-                : t('loggedIn')
+              ? status?.name || (email ? email.split('@')[0] : t('loggedIn'))
               : waiting
                 ? t('waitingShort')
                 : t('login')}
           </span>
+          {loggedIn && email && <span className="account-sub">{email}</span>}
           {!loggedIn && !waiting && errorText && (
             <span className="account-sub error">{errorText}</span>
           )}
@@ -1545,12 +1533,9 @@ export function Home() {
     const on = s?.loggedIn ?? false
     setLoggedIn(on && s?.provider !== 'gns')
     if (!on) setCloudMode(false)
-    const name = on ? (s?.name || (s?.email ?? '').split('@')[0]) : ''
+    const name = on ? s?.name || (s?.email ?? '').split('@')[0] : ''
     setAccountName(name ? name[0].toUpperCase() + name.slice(1) : '')
   }, [])
-  const [greetAskKey] = useState(
-    () => GREET_ASK_KEYS[Math.floor(Math.random() * GREET_ASK_KEYS.length)]!,
-  )
 
   // ── Folder tree state ──
   // the default save folder first, then the folders the user added; `root` is the default one
@@ -2265,36 +2250,44 @@ export function Home() {
     },
   ]
 
-  function renderQuickCards() {
+  function renderQuickCards(includeBrowse = true) {
     return (
       <div className="quick-cards">
         {NEW_ITEMS.map((item) => (
-          <button key={item.ext} className="quick-card" onClick={() => void item.action()}>
-            <FileBadge ext={item.ext} size={30} />
+          <button
+            key={item.ext}
+            className="quick-card"
+            data-format={item.ext}
+            onClick={() => void item.action()}
+          >
+            <span className="quick-icon-wrap">
+              <FileBadge ext={item.ext} size={30} />
+            </span>
             <span className="quick-text">
               <span className="quick-title-row">
                 <span className="quick-title">{item.title}</span>
-                <span className="ai-chip">AI</span>
               </span>
               <span className="quick-sub">{item.sub}</span>
             </span>
           </button>
         ))}
-        <button
-          className="quick-card"
-          onClick={() => void window.aiOffice.browse()}
-          data-tip={OPEN_LOCAL_EXTENSIONS}
-        >
-          <span className="quick-folder">
-            <FolderIcon size={18} />
-          </span>
-          <span className="quick-text">
-            <span className="quick-title-row">
-              <span className="quick-title">{t('openLocal')}</span>
+        {includeBrowse && (
+          <button
+            className="quick-card"
+            onClick={() => void window.aiOffice.browse()}
+            data-tip={OPEN_LOCAL_EXTENSIONS}
+          >
+            <span className="quick-folder">
+              <FolderIcon size={18} />
             </span>
-            <span className="quick-sub">{OPEN_LOCAL_EXTENSIONS}</span>
-          </span>
-        </button>
+            <span className="quick-text">
+              <span className="quick-title-row">
+                <span className="quick-title">{t('openLocal')}</span>
+              </span>
+              <span className="quick-sub">Browse device</span>
+            </span>
+          </button>
+        )}
       </div>
     )
   }
@@ -3267,15 +3260,17 @@ export function Home() {
     const cjk = lang === 'zh' || lang === 'zh-TW' || lang === 'ja'
     const greeting = `${t(greetKey)}${accountName ? (cjk ? '，' : ', ') + accountName : ''}${cjk ? '。' : '. '}`
     return (
-      <main className="content">
+      <main className="content ocal-home-content">
         <section className="quick-start" aria-label={t('secQuickStart')}>
-          <div className="home-hero">
-            <h1 className="hero-title">
-              {greeting}
-              <span className="hero-ask">{t(greetAskKey)}</span>
-            </h1>
-          </div>
-          {renderQuickCards()}
+          <header className="ocal-home-toolbar">
+            <h1>{greeting}</h1>
+            <button className="ocal-open-file" onClick={() => void window.aiOffice.browse()}>
+              <FolderIcon size={16} />
+              {t('openLocal')}
+            </button>
+          </header>
+          <h2 className="ocal-section-title">{t('secQuickStart')}</h2>
+          {renderQuickCards(false)}
         </section>
 
         <section
@@ -3453,19 +3448,12 @@ export function Home() {
   }
 
   return (
-    <div className="home">
+    <div className="home ocal-workbench">
       <aside
         className="sidebar"
         ref={sidebarRef}
         style={sidebarWidth === null ? undefined : { width: sidebarWidth }}
       >
-        <div className="sidebar-logo">
-          <img
-            className="logo-lockup"
-            src={logoLockup}
-            alt="Ocal Office by Gaming Network Studio"
-          />
-        </div>
         <nav className="sidebar-nav">
           <button
             className={`nav-item${activeNav === 'recent' ? ' active' : ''}`}
