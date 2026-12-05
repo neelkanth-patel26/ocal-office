@@ -61,8 +61,8 @@
   --docs-gap-cut: #b6c2d2;
   --docs-pv-canvas: #525659;
   --docs-overlay: rgb(0 0 0 / 50%);
-  --docs-page-shadow: 0 1px 3px rgb(0 0 0 / 28%), 0 4px 16px rgb(0 0 0 / 10%);
-  --docs-gap-inset: inset 0 8px 8px -8px rgb(0 0 0 / 35%), inset 0 -3px 3px -3px rgb(0 0 0 / 18%);
+  --docs-page-shadow: none;
+  --docs-gap-inset: none;
   --docs-shadow-menu: 0 8px 24px rgb(0 0 0 / 18%);
   --docs-shadow-ctx: 0 8px 28px rgb(0 0 0 / 22%);
   --docs-shadow-modal: 0 3px 30px rgb(0 0 0 / 8%);
@@ -272,8 +272,8 @@
   --docs-gap-cut: #56606c;
   --docs-pv-canvas: #1f1f1f;
   --docs-overlay: rgb(0 0 0 / 55%);
-  --docs-page-shadow: 0 1px 3px rgb(0 0 0 / 60%), 0 4px 16px rgb(0 0 0 / 40%);
-  --docs-gap-inset: inset 0 8px 8px -8px rgb(0 0 0 / 65%), inset 0 -3px 3px -3px rgb(0 0 0 / 40%);
+  --docs-page-shadow: none;
+  --docs-gap-inset: none;
   --docs-shadow-menu: 0 8px 24px rgb(0 0 0 / 55%);
   --docs-shadow-ctx: 0 8px 28px rgb(0 0 0 / 60%);
   --docs-shadow-modal: 0 20px 50px rgb(0 0 0 / 65%);
@@ -343,8 +343,8 @@
     --docs-gap-cut: #56606c;
     --docs-pv-canvas: #1f1f1f;
     --docs-overlay: rgb(0 0 0 / 55%);
-    --docs-page-shadow: 0 1px 3px rgb(0 0 0 / 60%), 0 4px 16px rgb(0 0 0 / 40%);
-    --docs-gap-inset: inset 0 8px 8px -8px rgb(0 0 0 / 65%), inset 0 -3px 3px -3px rgb(0 0 0 / 40%);
+    --docs-page-shadow: none;
+    --docs-gap-inset: none;
     --docs-shadow-menu: 0 8px 24px rgb(0 0 0 / 55%);
     --docs-shadow-ctx: 0 8px 28px rgb(0 0 0 / 60%);
     --docs-shadow-modal: 0 20px 50px rgb(0 0 0 / 65%);

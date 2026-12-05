@@ -399,12 +399,24 @@ export function activeMediaProvider(
 
 /** the active BYOK config for one capability, or null when it runs through Genspark */
 export function activeMediaConfig(
-  settings: Pick<AiSettings, 'media'>,
+  settings: Pick<AiSettings, 'media'> & Partial<Pick<AiSettings, 'providers'>>,
   capability: MediaCapability,
 ): { provider: Exclude<AiMediaProviderId, 'genspark'>; config: AiMediaProviderConfig } | null {
   const provider = activeMediaProvider(settings, capability)
   if (provider === 'genspark') return null
-  return { provider, config: settings.media!.providers[provider] }
+  const mediaCfg = settings.media!.providers[provider]
+  const modelCfg = settings.providers?.[provider as keyof typeof settings.providers]
+  if (!mediaCfg.apiKey && modelCfg?.apiKey) {
+    return {
+      provider,
+      config: {
+        ...mediaCfg,
+        apiKey: modelCfg.apiKey,
+        ...(mediaCfg.baseUrl || modelCfg.baseUrl ? { baseUrl: mediaCfg.baseUrl || modelCfg.baseUrl } : {}),
+      },
+    }
+  }
+  return { provider, config: mediaCfg }
 }
 
 function byokModel(

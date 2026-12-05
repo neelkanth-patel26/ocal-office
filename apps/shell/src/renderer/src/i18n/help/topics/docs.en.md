@@ -72,7 +72,7 @@ Right-click anywhere in the body — the menu follows what you clicked. Main gro
 ## CJK typography
 
 - Punctuation compression and kinsoku line-breaking match Word; full/half-width conversion.
-- Font candidates cover the common Windows and macOS CJK family names.
+- Font candidates cover standard Windows, Western, and CJK family names.
 
 ## AI
 

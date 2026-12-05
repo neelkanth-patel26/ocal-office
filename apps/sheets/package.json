@@ -26,7 +26,7 @@
     "@eslint-community/regexpp": "^4.12.2",
     "@fluentui/react-icons": "^2.0.333",
     "@genoffice/agent-core": "*",
-    "@genoffice/ai-provider": "*",
+    "@ocal/ai-provider": "*",
     "@genoffice/ai-search": "*",
     "@genoffice/docx-engine": "*",
     "@genoffice/electron-utils": "*",

@@ -4,8 +4,6 @@
 
 The account row at the bottom left of Home opens the settings panel (it reads Sign in when you are logged out). It has six sections: Account, AI Model, AI Media & Search, General, Integrations and About.
 
-![Settings ▸ General, where language, theme, AutoSave and the usage-statistics switch live](img/settings-general.png)
-
 AI model configuration has its own article; **AI Media & Search** is where you turn image generation, image analysis, video analysis, web search and local file search on per provider.
 
 ## Language
@@ -24,7 +22,7 @@ Light / Dark / System. System follows the OS appearance, and the editors re-skin
 - **Open the AI panel in new documents** — off, a new document starts with the panel collapsed and one click away.
 - **Auto-save all documents** turns AutoSave on by default in every editor; you can still switch it off for one window.
 - **Excluded folders** — files under them stay out of recents, search and session restore.
-- **Save Location** with a **Change** button, and **Default app for Office documents** to claim .docx / .xlsx / .pptx for GenOffice.
+- **Save Location** with a **Change** button, and **Default app for Office documents** to claim .docx / .xlsx / .pptx for Ocal Office.
 
 ## AI Media & Search
 
@@ -40,24 +38,22 @@ Not switches — each capability picks the vendor that serves it, and a vendor's
 
 ## Default app bindings
 
-Settings can register GenOffice as the handler for .docx / .xlsx / .pptx / .pdf and friends (platform-level default-app registration; confirm when prompted).
+Settings can register Ocal Office as the handler for .docx / .xlsx / .pptx / .pdf and friends (platform-level default-app registration; confirm when prompted).
 
 ## Third-party notices and updates
 
 - Help ▸ Third-party notices: the full OSS license inventory shipped with the app.
 - Help ▸ Check for updates: triggers a manual check; a newer version prompts to install.
 
-## Genspark sign-in
+## Ocal sign-in
 
-- The sign-in entry (settings or the cloud project list) uses a **device-code** flow: GenOffice shows a code and opens the browser login; it continues automatically once done.
-- Sign-in is used only for: the cloud project list and Genspark's hosted models. Without it, every local feature and custom models keep working.
-- Signing out asks for confirmation first, then signs out every Genspark-backed AI feature (cloud projects and hosted models); local features keep working.
+- The sign-in entry (settings or the cloud project list) uses a **device-code** flow: Ocal Office shows a code and opens the browser login; it continues automatically once done.
+- Sign-in is used only for: the cloud project list and Ocal's hosted models. Without it, every local feature and custom models keep working.
+- Signing out asks for confirmation first, then signs out every Ocal-backed AI feature (cloud projects and hosted models); local features keep working.
 
 ## MCP integration (for advanced users / AI clients)
 
-**Integrations** is the pane that connects GenOffice to a coding agent, and it has its own article: Connecting a coding agent. The short version — pick a route (the command line, or MCP), follow that section, then start a new chat and ask.
-
-![Settings ▸ Integrations: the three steps, then the skill rows and the MCP options](img/settings-integrations.png)
+**Integrations** is the pane that connects Ocal Office to a coding agent, and it has its own article: Connecting a coding agent. The short version — pick a route (the command line, or MCP), follow that section, then start a new chat and ask.
 
 Under **Local HTTP server** the app can run the server itself — an enable switch, a port — and **Advanced** adds the health-check URL and the log file. It listens on localhost only.
 
@@ -65,6 +61,6 @@ Under **Local HTTP server** the app can run the server itself — an enable swit
 
 | Command            | What it does               |
 | ------------------ | -------------------------- |
-| `genoffice <file>` | open a file                |
-| `genoffice mcp`    | start the local MCP server |
-| `genoffice --help` | every command and flag     |
+| `ocaloffice <file>` | open a file                |
+| `ocaloffice mcp`    | start the local MCP server |
+| `ocaloffice --help` | every command and flag     |

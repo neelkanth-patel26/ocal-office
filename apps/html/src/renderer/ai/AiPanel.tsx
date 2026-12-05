@@ -17,8 +17,8 @@ import { useEffect, useRef, useState } from 'react'
 import type { PointerEvent as ReactPointerEvent, ReactElement, ReactNode } from 'react'
 import { AgentLoop, composeSkills, withAttachedSkills } from '@genoffice/agent-core'
 import type { AgentImage } from '@genoffice/agent-core'
-import type { AiSettings } from '@genoffice/ai-provider'
-import { imageGenerationAvailable } from '@genoffice/ai-provider/browser'
+import type { AiSettings } from '@ocal/ai-provider'
+import { imageGenerationAvailable } from '@ocal/ai-provider/browser'
 import { ATTACHMENT_IMAGE_EXTS } from '../../shared/ipc'
 import type { AttachmentAddResult, AttachmentMeta } from '../../shared/ipc'
 import {
@@ -1872,9 +1872,9 @@ export function GensparkMark({ size = 18 }: { size?: number }): React.JSX.Elemen
       xmlns="http://www.w3.org/2000/svg"
       aria-hidden
     >
-      <rect x="2" y="2" width="20" height="20" rx="5.5" fill="#2563eb" fillOpacity="0.12" stroke="#2563eb" strokeWidth="1.4" />
-      <path d="M10.5 6.2 11.7 9.3l3.1 1.2-3.1 1.2-1.2 3.1-1.2-3.1-3.1-1.2 3.1-1.2 1.2-3.1Z" stroke="#2563eb" strokeWidth="1.3" strokeLinejoin="round" />
-      <path d="M16.2 13.5l.6 1.5 1.5.6-1.5.6-.6 1.5-.6-1.5-1.5-.6 1.5-.6.6-1.5Z" fill="#2563eb" />
+      <rect x="2" y="2" width="20" height="20" rx="6" fill="#2159DC" />
+      <path d="M10.5 5.8 11.8 9.2l3.4 1.3-3.4 1.3-1.3 3.4-1.3-3.4-3.4-1.3 3.4-1.3 1.3-3.4Z" fill="#FFFFFF" />
+      <path d="M16.6 13.8l.7 1.7 1.7.7-1.7.7-.7 1.7-.7-1.7-1.7-.7 1.7-.7.7-1.7Z" fill="#6CE1D2" />
     </svg>
   )
 }

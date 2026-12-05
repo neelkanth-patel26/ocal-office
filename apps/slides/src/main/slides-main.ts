@@ -20,6 +20,7 @@ import {
   WebContentsView,
 } from 'electron'
 import type { WebContents } from 'electron'
+import { showStyledMessageBox } from '@genoffice/ui/styled-message-box'
 import { execFile } from 'node:child_process'
 import { readFile, readdir, writeFile, rm, stat, mkdir, open } from 'node:fs/promises'
 import { createHash, randomUUID } from 'node:crypto'
@@ -918,10 +919,7 @@ export async function requestSlidesClose(
     cancelId: 2,
     noLink: true,
   }
-  const { response } =
-    parent && !parent.isDestroyed()
-      ? await dialog.showMessageBox(parent, options)
-      : await dialog.showMessageBox(options)
+  const { response } = await showStyledMessageBox(parent, options)
   if (response === 2) return false
   if (response === 1) {
     // User explicitly discarded changes: also delete the recovery copy, so the next open does not show a pointless recovery prompt
@@ -971,9 +969,7 @@ async function maybeRecoverBytes(
       ? `${tm('autosaveFoundBody')}\n\n${tm('autosaveDiskNewer')}`
       : tm('autosaveFoundBody'),
   }
-  const r = parent
-    ? await dialog.showMessageBox(parent, options)
-    : await dialog.showMessageBox(options)
+  const r = await showStyledMessageBox(parent, options)
   if (r.response === 0) {
     const bytes = await readFile(asPath)
     return { bytes: new Uint8Array(bytes), recovered: true }

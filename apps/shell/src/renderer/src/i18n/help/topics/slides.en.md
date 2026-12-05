@@ -11,7 +11,7 @@ Slides is the PowerPoint-like editor: reads and writes genuine.pptx.
 
 ## Ribbon tabs
 
-The tab strip (macOS starts at Home; Windows adds a File tab):
+The tab strip:
 
 - **Home**: insert & format — text box, shapes, pictures, tables, charts; font & paragraph; align & arrange (z-order/align/distribute); layout.
 - **Insert**: text box, table (rows/columns selectable), pictures, page number, a jump button (click it while presenting to jump to a slide) and more.

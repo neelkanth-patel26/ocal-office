@@ -2,7 +2,7 @@ import {
   AI_PROVIDERS,
   normalizeCustomProfile,
   type AiSettings,
-} from '@genoffice/ai-provider/browser'
+} from '@ocal/ai-provider/browser'
 import { isOfflinePrompt } from './deterministic-planner'
 
 /**

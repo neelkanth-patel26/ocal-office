@@ -4,8 +4,6 @@ Every editor can summon the AI panel: select something, give an instruction, wat
 
 ## Opening and using it
 
-![The AI panel in Docs](img/ai-panel.png)
-
 - Entries: the **AI button** in each editor's ribbon, **Ask AI** in context menus, or Ask AI on the markup bar.
 - Describe the task in plain language (rewrite this / make this column percentages / re-layout this page...) and press Enter.
 - Replies render **streamed**; when the AI needs tools (read the document, edit it) it executes and continues until done.
@@ -37,5 +35,5 @@ Every editor can summon the AI panel: select something, give an instruction, wat
 
 ## Privacy
 
-- Instructions and the relevant document content go to the **model service you configured** (Genspark hosted or a custom endpoint, next chapter); no configuration, no sending.
+- Instructions and the relevant document content go to the **model service you configured** (Ocal hosted or a custom endpoint, next chapter); no configuration, no sending.
 - Local files are uploaded nowhere else; BYOK keys are stored in the app's settings file on this machine and sent only in request headers.

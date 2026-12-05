@@ -112,6 +112,7 @@ export {
   type ThinkingEffort,
   type ThinkingShape,
 } from './thinking-effort'
+export { assertAiAuthenticated, setAiAuthGate } from './auth-gate'
 export { chatForProvider } from './chat'
 export { setAiUserAgent, setRescueFetch } from './fetch'
 export { isAiNetworkError } from './network-error'

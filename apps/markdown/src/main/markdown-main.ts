@@ -13,6 +13,7 @@ import {
   shell,
 } from 'electron'
 import type { WebContents } from 'electron'
+import { showStyledMessageBox } from '@genoffice/ui/styled-message-box'
 import {
   MAX_REMOTE_IMAGE_BYTES,
   configuredDefaultSaveDir,
@@ -531,10 +532,7 @@ export async function requestMarkdownClose(
     cancelId: 2,
     noLink: true,
   }
-  const { response } =
-    parent && !parent.isDestroyed()
-      ? await dialog.showMessageBox(parent, options)
-      : await dialog.showMessageBox(options)
+  const { response } = await showStyledMessageBox(parent, options)
   if (response === 2) return false
   if (response === 1) {
     const documentPath = savePathByWc.get(contents.id)

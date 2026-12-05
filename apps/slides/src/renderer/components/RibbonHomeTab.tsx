@@ -5,6 +5,7 @@ import {
   ColorPicker,
   isSymbolFontFamily,
   partitionFontFamilies,
+  useAiPanelPrefs,
   useScrollWindow,
 } from '@genoffice/ui'
 import { saveEditSelection } from '../TextEditOverlay'
@@ -107,6 +108,7 @@ const fontPreviewFamily = (f: string): string | undefined =>
   isSymbolFontFamily(f) ? undefined : displayFontFamily(f)
 
 export function RibbonHomeTab({ rb }: { rb: RibbonTabCtx }) {
+  const showAiRibbon = useAiPanelPrefs().showAiRibbon !== false
   const {
     aiOpen,
     brushMode,
@@ -279,8 +281,10 @@ export function RibbonHomeTab({ rb }: { rb: RibbonTabCtx }) {
   }
   return (
     <>
-      <Group
-        label="Genspark AI"
+      {showAiRibbon && (
+        <>
+          <Group
+            label="Ocal AI"
         groupId="ai"
         collapse={{
           collapsed: collapsedGroups.includes('ai'),
@@ -303,7 +307,7 @@ export function RibbonHomeTab({ rb }: { rb: RibbonTabCtx }) {
           <span className="rb-big-icon">
             <GensparkMark size={26} />
           </span>
-          <span>Genspark AI</span>
+          <span>Ocal AI</span>
         </button>
         <button
           className="rb-big ai-entry"
@@ -355,6 +359,8 @@ export function RibbonHomeTab({ rb }: { rb: RibbonTabCtx }) {
         </button>
       </Group>
       <div className="ribbon-sep" />
+        </>
+      )}
       <Group
         label={t('ribbonGroupClipboard')}
         groupId="clipboard"

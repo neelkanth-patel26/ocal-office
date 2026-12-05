@@ -21,7 +21,7 @@
     "@fluentui/svg-icons": "1.1.346",
     "@genoffice/agent-core": "*",
     "@genoffice/i18n": "*",
-    "@genoffice/ai-provider": "*",
+    "@ocal/ai-provider": "*",
     "@genoffice/ai-search": "*",
     "@genoffice/docx-engine": "*",
     "@genoffice/file-parse": "*",

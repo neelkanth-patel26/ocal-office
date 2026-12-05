@@ -1,3 +1,4 @@
+import { assertAiAuthenticated } from './auth-gate'
 import { chatAnthropic } from './protocols/anthropic'
 import { chatGemini } from './protocols/gemini'
 import { chatOpenAiCompatible } from './protocols/openai-compatible'
@@ -22,6 +23,7 @@ export async function chatForProvider(
   user: string,
   signal?: AbortSignal,
 ): Promise<AiChatResponse> {
+  await assertAiAuthenticated()
   // Resolve the endpoint before the watchdog: a config error (unknown
   // provider, missing base URL) reports as a failed reply, not a rejection,
   // and an endpoint's own idle budget must reach the watchdog before the

@@ -1,4 +1,5 @@
 import type { AgentMessage, AgentToolDef } from '@genoffice/agent-core'
+import { assertAiAuthenticated } from './auth-gate'
 import { withOutputCapFallback } from './output-cap'
 import { streamAnthropic } from './protocols/anthropic'
 import { streamGemini } from './protocols/gemini'
@@ -32,6 +33,7 @@ export async function streamForProvider(
   maxTokens: number,
   cb: StreamCallbacks,
 ): Promise<void> {
+  await assertAiAuthenticated()
   const endpoint = getProviderAdapter(provider).resolveEndpoint(config)
   const { baseUrl } = endpoint
   if (endpoint.model) config = { ...config, model: endpoint.model }

@@ -2,6 +2,7 @@ import { useRef, useState } from 'react'
 import {
   RibbonCollapseButton,
   RibbonExpandButton,
+  useAiPanelPrefs,
   useDismissablePopover,
   useRibbonCollapse,
 } from '@genoffice/ui'
@@ -135,6 +136,7 @@ const ICON = 20
 
 export function Ribbon(p: Props) {
   const { t } = useI18n()
+  const showAiRibbon = useAiPanelPrefs().showAiRibbon !== false
   const collapse = useRibbonCollapse('htmlapp.ribbonCollapsed', {
     collapse: t('ribbonCollapse'),
     expand: t('ribbonExpand'),
@@ -266,11 +268,13 @@ export function Ribbon(p: Props) {
       </div>
 
       <div className="ribbon-body" data-ribbon-body="">
-        <div className="ribbon-group">
-          <div className="ribbon-group-items">
-            <button
-              type="button"
-              className={`rb-big ai-entry${p.aiOpen ? ' active' : ''}`}
+        {showAiRibbon && (
+          <>
+            <div className="ribbon-group">
+              <div className="ribbon-group-items">
+                <button
+                  type="button"
+                  className={`rb-big ai-entry${p.aiOpen ? ' active' : ''}`}
               data-tip={t('aiOpenAssistant')}
               aria-pressed={p.aiOpen}
               disabled={off}
@@ -353,6 +357,8 @@ export function Ribbon(p: Props) {
         </div>
 
         <div className="rb-sep" />
+          </>
+        )}
 
         <div className="ribbon-group">
           <div className="ribbon-group-items">

@@ -4,43 +4,22 @@ import { Markdown } from '@genoffice/ui'
 import { HELP_GROUPS, HELP_TOPICS, helpBody, helpImage, searchTopics } from './help-registry'
 import { useI18n } from '../../locale'
 import { groupTitle, topicTitle } from './help-titles'
-// travels with the lazy chunk: this screen's styles are only wanted on this tab
 import './help.css'
 
 /**
- * The in-app manual (issue #1520): sidebar topic list with full-text search
- * over a markdown body per topic. Rendered by the shell renderer when the
- * view is loaded at ?mode=help (the Help tab / F1 / Help menu).
- *
- * Every one of the 21 locales has its own body, title and figure set; a
- * locale with no body of its own falls back to English rather than showing a
- * gap, and the registry keeps the count visible either way.
- *
- * Interactive bits: `[label](help://topic-id)` links in topic bodies jump to
- * another topic (the shared Markdown renderer's nav hook); ArrowUp/ArrowDown
- * walk the sidebar, `/` focuses search; the in-page table of contents is built
- * from the body's `##` headings and scrolls to them by index.
+ * The in-app User Guide: sidebar topic list with full-text search,
+ * sticky right-hand "On this page" outline, and Previous/Next navigation.
  */
 export function HelpScreen(): React.ReactElement {
   const { t, lang } = useI18n()
-  // the help tab has no locale of its own: it renders in the shell's UI language.
-  // `lang` is the shell's own `Lang`, which is the short code every lookup here
-  // keys on — `zh`, `ja`, `zh-TW`. `document.documentElement.lang` is the BCP-47
-  // tag instead (`zh-CN`, `ja-JP`), and handing that to a table keyed by short
-  // codes silently misses every row, so the screen showed English titles over a
-  // body in whatever language matched `startsWith('zh')`.
   const [query, setQuery] = useState('')
   const [activeId, setActiveId] = useState(HELP_TOPICS[0]!.id)
-  // Bodies are separate chunks, so both the article and the search results are
-  // state that arrives rather than values computed during render. Each load
-  // carries a generation so a slower one cannot land over a newer answer.
   const [hits, setHits] = useState<Set<string>>(() => new Set(HELP_TOPICS.map((t) => t.id)))
   const [raw, setRaw] = useState<string | null>(null)
   const searchRef = useRef<HTMLInputElement>(null)
   const mainRef = useRef<HTMLElement>(null)
 
   const active = HELP_TOPICS.find((t) => t.id === activeId) ?? null
-  // the article header already renders the title; drop the body's own `# ` line
   const body = raw === null ? null : raw.replace(/^#\s+[^\n]*\n+/, '')
 
   useEffect(() => {
@@ -70,18 +49,28 @@ export function HelpScreen(): React.ReactElement {
     }
   }, [query, lang])
 
-  /** topics in sidebar order that match the current query */
-  const visibleTopics = useMemo(
+  const orderedTopics = useMemo(
     () =>
-      HELP_TOPICS.filter((t) => hits.has(t.id)).sort(
+      [...HELP_TOPICS].sort(
         (a, b) =>
           HELP_GROUPS.findIndex((g) => g.id === a.group) -
             HELP_GROUPS.findIndex((g) => g.id === b.group) || a.order - b.order,
       ),
-    [hits],
+    [],
   )
 
-  /** `## heading` lines of the active body, in order */
+  const visibleTopics = useMemo(
+    () => orderedTopics.filter((t) => hits.has(t.id)),
+    [orderedTopics, hits],
+  )
+
+  const activeIndex = orderedTopics.findIndex((t) => t.id === activeId)
+  const prevTopic = activeIndex > 0 ? orderedTopics[activeIndex - 1]! : null
+  const nextTopic =
+    activeIndex >= 0 && activeIndex < orderedTopics.length - 1
+      ? orderedTopics[activeIndex + 1]!
+      : null
+
   const toc = useMemo(() => {
     if (body === null) return [] as string[]
     const out: string[] = []
@@ -92,7 +81,6 @@ export function HelpScreen(): React.ReactElement {
     return out
   }, [body])
 
-  // reset scroll when the topic changes
   useEffect(() => {
     mainRef.current?.scrollTo({ top: 0 })
   }, [activeId])
@@ -108,7 +96,6 @@ export function HelpScreen(): React.ReactElement {
   }
 
   const onKeyDown = (e: ReactKeyboardEvent<HTMLDivElement>) => {
-    // ignore keys typed into the search box itself (except Escape)
     if (e.target instanceof HTMLInputElement) {
       if (e.key === 'Escape') {
         setQuery('')
@@ -126,8 +113,6 @@ export function HelpScreen(): React.ReactElement {
   }
 
   const scrollToHeading = (index: number) => {
-    // the TOC is built from `## ` lines; the Markdown renderer emits them as
-    // .ai-md-h2 (it renders all heading levels as <p class="ai-md-h…">)
     const headings = mainRef.current?.querySelectorAll('.help-article .ai-md-h2')
     headings?.[index]?.scrollIntoView({ behavior: 'smooth', block: 'start' })
   }
@@ -135,6 +120,10 @@ export function HelpScreen(): React.ReactElement {
   return (
     <div className="help-root" onKeyDown={onKeyDown} tabIndex={-1}>
       <aside className="help-side">
+        <div className="help-side-header">
+          <span className="help-side-brand">Ocal Office</span>
+          <span className="help-side-badge">Windows</span>
+        </div>
         <div className="help-search-row">
           <input
             ref={searchRef}
@@ -160,14 +149,14 @@ export function HelpScreen(): React.ReactElement {
             return (
               <div key={g.id} className="help-group">
                 <div className="help-group-title">{groupTitle(g.id, lang)}</div>
-                {topics.map((t) => (
+                {topics.map((topic) => (
                   <button
-                    key={t.id}
+                    key={topic.id}
                     type="button"
-                    className={`help-topic${t.id === activeId ? ' active' : ''}`}
-                    onClick={() => setActiveId(t.id)}
+                    className={`help-topic${topic.id === activeId ? ' active' : ''}`}
+                    onClick={() => setActiveId(topic.id)}
                   >
-                    {topicTitle(t.id, lang)}
+                    {topicTitle(topic.id, lang)}
                   </button>
                 ))}
               </div>
@@ -177,39 +166,89 @@ export function HelpScreen(): React.ReactElement {
       </aside>
       <main className="help-main" ref={mainRef}>
         {active ? (
-          <article className="help-article" key={active.id}>
-            <h1>{topicTitle(active.id, lang)}</h1>
+          <div className="help-layout">
+            <article className="help-article" key={active.id}>
+              <header className="help-article-header">
+                <div className="help-article-kicker">{groupTitle(active.group, lang)}</div>
+                <h1>{topicTitle(active.id, lang)}</h1>
+              </header>
+              {toc.length > 1 && (
+                <nav className="help-toc help-toc-inline" aria-label={t('helpOnThisPage')}>
+                  <div className="help-toc-title">{t('helpOnThisPage')}</div>
+                  <div className="help-toc-inline-list">
+                    {toc.map((h, i) => (
+                      <button
+                        key={i}
+                        type="button"
+                        className="help-toc-item"
+                        onClick={() => scrollToHeading(i)}
+                      >
+                        {h}
+                      </button>
+                    ))}
+                  </div>
+                </nav>
+              )}
+              {body !== null ? (
+                <Markdown
+                  text={body}
+                  images={{ resolve: (href) => helpImage(href, lang) }}
+                  nav={{
+                    scheme: 'help://',
+                    onNavigate: (href) => {
+                      const id = href.replace(/^help:\/\//, '').replace(/\/$/, '')
+                      gotoTopic(id)
+                    },
+                  }}
+                />
+              ) : (
+                <p className="help-missing">{t('helpTopicMissing')}</p>
+              )}
+              {(prevTopic || nextTopic) && (
+                <footer className="help-pager">
+                  {prevTopic ? (
+                    <button
+                      type="button"
+                      className="help-pager-btn prev"
+                      onClick={() => setActiveId(prevTopic.id)}
+                    >
+                      <span className="help-pager-dir">← Previous</span>
+                      <span className="help-pager-title">{topicTitle(prevTopic.id, lang)}</span>
+                    </button>
+                  ) : (
+                    <span />
+                  )}
+                  {nextTopic && (
+                    <button
+                      type="button"
+                      className="help-pager-btn next"
+                      onClick={() => setActiveId(nextTopic.id)}
+                    >
+                      <span className="help-pager-dir">Next →</span>
+                      <span className="help-pager-title">{topicTitle(nextTopic.id, lang)}</span>
+                    </button>
+                  )}
+                </footer>
+              )}
+            </article>
             {toc.length > 1 && (
-              <nav className="help-toc" aria-label={t('helpOnThisPage')}>
-                <div className="help-toc-title">{t('helpOnThisPage')}</div>
-                {toc.map((h, i) => (
-                  <button
-                    key={i}
-                    type="button"
-                    className="help-toc-item"
-                    onClick={() => scrollToHeading(i)}
-                  >
-                    {h}
-                  </button>
-                ))}
-              </nav>
+              <aside className="help-toc-rail" aria-label={t('helpOnThisPage')}>
+                <div className="help-toc-rail-inner">
+                  <div className="help-toc-title">{t('helpOnThisPage')}</div>
+                  {toc.map((h, i) => (
+                    <button
+                      key={i}
+                      type="button"
+                      className="help-toc-item"
+                      onClick={() => scrollToHeading(i)}
+                    >
+                      {h}
+                    </button>
+                  ))}
+                </div>
+              </aside>
             )}
-            {body !== null ? (
-              <Markdown
-                text={body}
-                images={{ resolve: (href) => helpImage(href, lang) }}
-                nav={{
-                  scheme: 'help://',
-                  onNavigate: (href) => {
-                    const id = href.replace(/^help:\/\//, '').replace(/\/$/, '')
-                    gotoTopic(id)
-                  },
-                }}
-              />
-            ) : (
-              <p className="help-missing">{t('helpTopicMissing')}</p>
-            )}
-          </article>
+          </div>
         ) : null}
       </main>
     </div>

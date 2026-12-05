@@ -1,5 +1,5 @@
 import { execFile } from 'node:child_process'
-import { readFileSync } from 'node:fs'
+import { existsSync, readFileSync } from 'node:fs'
 import { homedir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { decodeCommandOutput } from '@genoffice/electron-utils'
@@ -12,8 +12,9 @@ interface OfficeType {
   ext: string
   uti: string
   mime: string
-  /** Windows ProgId written by the NSIS installer = fileAssociations[].name in electron-builder.cjs */
+  /** Windows ProgId written by installer.iss (OcalOffice.*) or legacy NSIS */
   progId: string
+  ocalProgId: string
 }
 
 export const OFFICE_TYPES: readonly OfficeType[] = [
@@ -22,31 +23,54 @@ export const OFFICE_TYPES: readonly OfficeType[] = [
     uti: 'org.openxmlformats.wordprocessingml.document',
     mime: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
     progId: 'Word Document',
+    ocalProgId: 'OcalOffice.DOCX',
   },
   {
     ext: 'xlsx',
     uti: 'org.openxmlformats.spreadsheetml.sheet',
     mime: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
     progId: 'Excel Workbook',
+    ocalProgId: 'OcalOffice.XLSX',
   },
   {
     ext: 'xlsm',
     uti: 'org.openxmlformats.spreadsheetml.sheet.macroenabled',
     mime: 'application/vnd.ms-excel.sheet.macroEnabled.12',
     progId: 'Excel Macro-Enabled Workbook',
+    ocalProgId: 'OcalOffice.XLSX',
   },
   {
     ext: 'xls',
     uti: 'com.microsoft.excel.xls',
     mime: 'application/vnd.ms-excel',
     progId: 'Excel 97-2003 Workbook',
+    ocalProgId: 'OcalOffice.XLSX',
   },
   {
     ext: 'pptx',
     uti: 'org.openxmlformats.presentationml.presentation',
     mime: 'application/vnd.openxmlformats-officedocument.presentationml.presentation',
     progId: 'PowerPoint Presentation',
+    ocalProgId: 'OcalOffice.PPTX',
   },
+]
+
+const WINDOWS_LINEUP_ASSOCS: ReadonlyArray<readonly [string, string, string]> = [
+  ['.docx', 'OcalOffice.DOCX', 'Ocal Office Document'],
+  ['.doc', 'OcalOffice.DOCX', 'Ocal Office Document'],
+  ['.odt', 'OcalOffice.DOCX', 'Ocal Office Document'],
+  ['.hwpx', 'OcalOffice.DOCX', 'Ocal Office Document'],
+  ['.xlsx', 'OcalOffice.XLSX', 'Ocal Office Spreadsheet'],
+  ['.xlsm', 'OcalOffice.XLSX', 'Ocal Office Spreadsheet'],
+  ['.xls', 'OcalOffice.XLSX', 'Ocal Office Spreadsheet'],
+  ['.ods', 'OcalOffice.XLSX', 'Ocal Office Spreadsheet'],
+  ['.csv', 'OcalOffice.XLSX', 'Ocal Office Spreadsheet'],
+  ['.pptx', 'OcalOffice.PPTX', 'Ocal Office Presentation'],
+  ['.ppt', 'OcalOffice.PPTX', 'Ocal Office Presentation'],
+  ['.odp', 'OcalOffice.PPTX', 'Ocal Office Presentation'],
+  ['.md', 'OcalOffice.MD', 'Ocal Markdown Document'],
+  ['.markdown', 'OcalOffice.MD', 'Ocal Markdown Document'],
+  ['.pdf', 'OcalOffice.PDF', 'Ocal PDF Document'],
 ]
 
 const LINUX_DESKTOP_ID = 'genoffice.desktop'
@@ -200,7 +224,7 @@ export function createDefaultAppService(deps: DefaultAppDeps): DefaultAppService
   const macBundle = deps.platform === 'darwin' ? macAppBundlePath(deps.exePath) : null
 
   async function status(): Promise<DefaultAppStatus> {
-    if (!deps.packaged) return UNSUPPORTED
+    if (!deps.packaged && deps.platform !== 'win32') return UNSUPPORTED
     try {
       if (deps.platform === 'darwin') {
         if (!macBundle) return UNSUPPORTED
@@ -223,7 +247,9 @@ export function createDefaultAppService(deps: DefaultAppDeps): DefaultAppService
       }
       if (deps.platform === 'win32') {
         const owners = await Promise.all(OFFICE_TYPES.map((t) => windowsOwner(t)))
-        const st = summarize(owners, (id) => OFFICE_TYPES.some((t) => t.progId === id))
+        const st = summarize(owners, (id) =>
+          OFFICE_TYPES.some((t) => t.ocalProgId === id || t.progId === id),
+        )
         const names = await Promise.all(st.others.map((id) => windowsProgIdName(id)))
         return { ...st, others: [...new Set(names)], manualOnly: true }
       }
@@ -260,14 +286,105 @@ export function createDefaultAppService(deps: DefaultAppDeps): DefaultAppService
     }
   }
 
+  function resolveWindowsExePath(): string | null {
+    if (deps.packaged && deps.exePath) return deps.exePath
+    if (deps.exePath && /ocal office\.exe$/i.test(deps.exePath)) return deps.exePath
+    const candidates = [
+      process.env.LOCALAPPDATA
+        ? join(process.env.LOCALAPPDATA, 'Programs', 'Ocal Office', 'Ocal Office.exe')
+        : '',
+      'C:\\Program Files\\Ocal Office\\Ocal Office.exe',
+      'C:\\Program Files (x86)\\Ocal Office\\Ocal Office.exe',
+    ].filter(Boolean)
+    for (const c of candidates) {
+      if (existsSync(c)) return c
+    }
+    return null
+  }
+
+  async function registerWindowsLineup(): Promise<void> {
+    const exePath = resolveWindowsExePath()
+    if (!exePath) return
+    const capKey = 'HKCU\\Software\\OcalOffice\\Capabilities'
+    const assocKey = `${capKey}\\FileAssociations`
+    const appKey = 'HKCU\\Software\\Classes\\Applications\\Ocal Office.exe'
+    const supportedKey = `${appKey}\\SupportedTypes`
+    const cmd = `"${exePath}" "%1"`
+    const ops: Array<Promise<string>> = [
+      deps.run('reg', ['add', capKey, '/v', 'ApplicationName', '/d', 'Ocal Office', '/f']),
+      deps.run('reg', ['add', capKey, '/v', 'ApplicationIcon', '/d', `${exePath},0`, '/f']),
+      deps.run('reg', [
+        'add',
+        capKey,
+        '/v',
+        'ApplicationDescription',
+        '/d',
+        'Modern AI-native Office suite for documents, spreadsheets, presentations, PDFs, and Markdown',
+        '/f',
+      ]),
+      deps.run('reg', [
+        'add',
+        'HKCU\\Software\\RegisteredApplications',
+        '/v',
+        'Ocal Office',
+        '/d',
+        'Software\\OcalOffice\\Capabilities',
+        '/f',
+      ]),
+      deps.run('reg', ['add', appKey, '/ve', '/d', 'Ocal Office', '/f']),
+      deps.run('reg', ['add', appKey, '/v', 'FriendlyAppName', '/d', 'Ocal Office', '/f']),
+      deps.run('reg', ['add', `${appKey}\\DefaultIcon`, '/ve', '/d', `${exePath},0`, '/f']),
+      deps.run('reg', ['add', `${appKey}\\shell\\open`, '/v', 'FriendlyAppName', '/d', 'Ocal Office', '/f']),
+      deps.run('reg', ['add', `${appKey}\\shell\\open\\command`, '/ve', '/d', cmd, '/f']),
+    ]
+    const seenProgIds = new Set<string>()
+    for (const [ext, progId, desc] of WINDOWS_LINEUP_ASSOCS) {
+      ops.push(deps.run('reg', ['add', assocKey, '/v', ext, '/d', progId, '/f']))
+      ops.push(deps.run('reg', ['add', supportedKey, '/v', ext, '/d', '', '/f']))
+      if (!seenProgIds.has(progId)) {
+        seenProgIds.add(progId)
+        ops.push(
+          deps.run('reg', ['add', `HKCU\\Software\\Classes\\${progId}`, '/ve', '/d', desc, '/f']),
+          deps.run('reg', [
+            'add',
+            `HKCU\\Software\\Classes\\${progId}\\DefaultIcon`,
+            '/ve',
+            '/d',
+            `${exePath},0`,
+            '/f',
+          ]),
+          deps.run('reg', [
+            'add',
+            `HKCU\\Software\\Classes\\${progId}\\shell\\open`,
+            '/v',
+            'FriendlyAppName',
+            '/d',
+            'Ocal Office',
+            '/f',
+          ]),
+          deps.run('reg', [
+            'add',
+            `HKCU\\Software\\Classes\\${progId}\\shell\\open\\command`,
+            '/ve',
+            '/d',
+            cmd,
+            '/f',
+          ]),
+        )
+      }
+    }
+    await Promise.allSettled(ops)
+  }
+
   async function set(): Promise<DefaultAppStatus> {
-    if (!deps.packaged) return UNSUPPORTED
+    if (!deps.packaged && deps.platform !== 'win32') return UNSUPPORTED
     try {
       if (deps.platform === 'darwin' && macBundle) {
         await deps.run('osascript', ['-l', 'JavaScript', '-e', MAC_SET_SCRIPT, macBundle, ...utis])
       } else if (deps.platform === 'linux') {
         await deps.run('xdg-mime', ['default', LINUX_DESKTOP_ID, ...mimes])
       } else if (deps.platform === 'win32') {
+        await registerWindowsLineup()
         await deps.openExternal(WINDOWS_DEFAULT_APPS_URL)
       }
     } catch {

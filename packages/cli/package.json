@@ -23,7 +23,7 @@
     "test:watch": "vitest"
   },
   "dependencies": {
-    "@genoffice/ai-provider": "*",
+    "@ocal/ai-provider": "*",
     "@genoffice/ai-search": "*",
     "@genoffice/doc2docx": "*",
     "@genoffice/docx-engine": "*",

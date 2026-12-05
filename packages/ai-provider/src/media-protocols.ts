@@ -9,6 +9,7 @@
  * tools go through the gsk CLI in @genoffice/ai-search.
  */
 
+import { assertAiAuthenticated } from './auth-gate'
 import { aiFetch } from './fetch'
 import { endpointUrl } from './protocols/shared'
 import { httpBodyDetail } from './http-error'
@@ -991,6 +992,7 @@ export async function generateImageWithProvider(
   input: GenerateImageInput,
   signal?: AbortSignal,
 ): Promise<MediaBlob> {
+  await assertAiAuthenticated()
   const meta = metaOf(provider)
   requireBaseUrl(meta, config)
   if (!meta.imageProtocol) throw new Error(`${meta.label} does not generate images`)
@@ -1020,6 +1022,7 @@ export async function analyzeMediaWithProvider(
   input: AnalyzeMediaInput,
   signal?: AbortSignal,
 ): Promise<string> {
+  await assertAiAuthenticated()
   const meta = metaOf(provider)
   requireBaseUrl(meta, config)
   if (!meta.analysisProtocol) throw new Error(`${meta.label} does not analyze media`)

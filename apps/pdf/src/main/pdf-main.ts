@@ -12,6 +12,7 @@ import { open, readFile, stat, writeFile } from 'node:fs/promises'
 import { basename, dirname, join, resolve } from 'node:path'
 import { BrowserWindow, WebContentsView, app, dialog, ipcMain, shell } from 'electron'
 import type { WebContents } from 'electron'
+import { showStyledMessageBox } from '@genoffice/ui/styled-message-box'
 import {
   buildPrintableHtml,
   configuredAuthorName,
@@ -1099,10 +1100,7 @@ export async function requestPdfClose(
     cancelId: 2,
     noLink: true,
   }
-  const { response } =
-    parent && !parent.isDestroyed()
-      ? await dialog.showMessageBox(parent, options)
-      : await dialog.showMessageBox(options)
+  const { response } = await showStyledMessageBox(parent, options)
   if (response === 2) return false
   if (response === 1) return true
   return await requestRendererSave(contents, true)

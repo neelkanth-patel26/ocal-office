@@ -4,7 +4,7 @@ import {
   cloudToolsEnabled,
   imageGenerationAvailable,
   mediaAnalysisAvailable,
-} from '@genoffice/ai-provider'
+} from '@ocal/ai-provider'
 import { hasGskAuth, readAiSettingsFile } from '@genoffice/ai-search'
 import { aiSettingsPath, prepareCloud } from '../cloud'
 import type { CommandDef } from '../registry'

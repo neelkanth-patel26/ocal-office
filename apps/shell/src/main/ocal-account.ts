@@ -39,6 +39,9 @@ async function api(action: string, body?: Record<string, unknown>, token?: strin
   return await response.json() as Record<string, unknown>
 }
 let generation = 0
+export function hasOcalSession(): boolean {
+  return load() !== null
+}
 export async function ocalAccountStatus(): Promise<AccountStatus> {
   const saved = load()
   if (!saved) return { loggedIn: false, provider: 'gns' }

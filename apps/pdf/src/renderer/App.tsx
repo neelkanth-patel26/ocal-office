@@ -216,6 +216,7 @@ import {
   rememberAiPanelOpen,
   useDismissablePopover,
   useRibbonCollapse,
+  useAiPanelPrefs,
   useAiSidebarEnabled,
 } from '@genoffice/ui'
 import { useI18n } from './i18n/locale'
@@ -550,6 +551,7 @@ export default function App() {
   const setAiOpen = useCallback((open: boolean) => setAiCollapsed(!open), [])
   // the sidebar switch is a soft hide; it closes the panel when it turns off
   const aiSidebarEnabled = useAiSidebarEnabled(setAiOpen)
+  const showAiRibbon = useAiPanelPrefs().showAiRibbon !== false
   useEffect(() => {
     rememberAiPanelOpen('genoffice-pdf-show-ai', !aiCollapsed)
   }, [aiCollapsed])
@@ -8244,7 +8246,9 @@ export default function App() {
           {ribbonTab === 'home' && (
             <>
               {/* ---- Genspark AI (first slot: entry + one-click AI actions, docs parity) ---- */}
-              <div className="ribbon-group">
+              {showAiRibbon && (
+                <>
+                  <div className="ribbon-group">
                 <div className="ribbon-group-items">
                   <button
                     className={`rb-big ai-entry${aiCollapsed ? '' : ' active'}`}
@@ -8291,6 +8295,8 @@ export default function App() {
                 </div>
               </div>
               <div className="ribbon-sep" />
+                </>
+              )}
               {markupGroup}
               <div className="ribbon-sep" />
               {/* Edit entries lead; Search moved after page/zoom (⌘F is the common path) */}

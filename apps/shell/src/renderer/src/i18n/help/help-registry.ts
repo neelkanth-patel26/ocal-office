@@ -39,7 +39,7 @@ export const HELP_TOPICS: HelpTopicMeta[] = [
     id: 'install',
     group: 'start',
     order: 1,
-    keywords: ['安装', 'install', '下载', 'download', 'dmg', 'deb', 'rpm', 'appimage', '安装包'],
+    keywords: ['安装', 'install', '下载', 'download', 'windows', 'exe', 'setup', '安装包', 'ocal'],
   },
   {
     id: 'getting-started',
@@ -110,10 +110,9 @@ export const HELP_TOPICS: HelpTopicMeta[] = [
       '快捷方式',
       'command',
       'chord',
-      'mac',
       'windows',
-      'linux',
       'ctrl',
+      'alt',
     ],
   },
   {

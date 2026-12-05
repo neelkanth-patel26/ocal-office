@@ -1,4 +1,4 @@
-import { ocalAccountStatus, startOcalLogin, logoutOcalAccount } from './ocal-account'
+import { ocalAccountStatus, startOcalLogin, logoutOcalAccount, hasOcalSession } from './ocal-account'
 import { execSync } from 'node:child_process'
 import {
   existsSync,
@@ -86,6 +86,7 @@ import {
   windowMenuTemplate,
   aboutMenuItem,
   checkUpdatesMenuItem,
+  setAboutInvoker,
   setSettingsInvoker,
   setUpdateCheckInvoker,
   settingsMenuItem,
@@ -440,7 +441,10 @@ import {
   setDockHost,
   takeTornTab,
 } from './detached-windows'
+import { setAiAuthGate } from '@ocal/ai-provider'
 import { applyUpdateChannel, checkForUpdatesNow, initAutoUpdater } from './updater'
+import { showAboutWindow } from './about-window'
+import { showSignInPromptWindow } from './auth-prompt-window'
 import { isUpdateChannel, type UpdateChannel } from '../shared/update-api'
 
 /**
@@ -744,6 +748,7 @@ function currentAiPanelPrefs(): AiPanelPrefs {
     openInNewDocs: saved.aiPanelOpenInNewDocs,
     showAiSidebar: saved.aiPanelShowSidebar,
     showAiAskTrigger: saved.aiPanelShowAskTrigger,
+    showAiRibbon: saved.aiPanelShowRibbon,
   })
   return cachedAiPanelPrefs
 }
@@ -5780,6 +5785,7 @@ function registerHomeIpc(): void {
       openInNewDocs: 'openInNewDocs' in raw ? raw.openInNewDocs : prev.openInNewDocs,
       showAiSidebar: 'showAiSidebar' in raw ? raw.showAiSidebar : prev.showAiSidebar,
       showAiAskTrigger: 'showAiAskTrigger' in raw ? raw.showAiAskTrigger : prev.showAiAskTrigger,
+      showAiRibbon: 'showAiRibbon' in raw ? raw.showAiRibbon : prev.showAiRibbon,
     })
     if (sameAiPanelPrefs(next, prev)) return prev
     cachedAiPanelPrefs = next
@@ -5791,6 +5797,7 @@ function registerHomeIpc(): void {
       aiPanelOpenInNewDocs: next.openInNewDocs,
       aiPanelShowSidebar: next.showAiSidebar,
       aiPanelShowAskTrigger: next.showAiAskTrigger,
+      aiPanelShowRibbon: next.showAiRibbon,
     })
     for (const wc of webContents.getAllWebContents()) wc.send('app:ai-panel-prefs-changed', next)
     return next
@@ -6031,6 +6038,9 @@ function registerHomeIpc(): void {
         return false
       }
       const isUpdateAvailable = Boolean(latest && compare(latest, currentVersion))
+      if (isUpdateAvailable) {
+        void checkForUpdatesNow()
+      }
       return { currentVersion, latestVersion: latest, isUpdateAvailable, url: json.html_url || fallbackUrl }
     } catch {
       return { currentVersion, latestVersion: null, isUpdateAvailable: false, url: fallbackUrl }
@@ -7468,14 +7478,14 @@ function installBackToHomeItems(): void {
  *  ⌘, lands on it from anywhere in the suite. The window comes back first if
  *  it was hidden or minimized, and asking again re-opens the same panel —
  *  the renderer keeps one. */
-function openSettingsView(): void {
+function openSettingsView(section: 'general' | 'about' | 'account' = 'general'): void {
   const win = shellWindow ?? BrowserWindow.getFocusedWindow()
   if (!win || win.isDestroyed()) return
   if (win.isMinimized()) win.restore()
   win.show()
   win.focus()
   tabManager?.openHomeTab()
-  win.webContents.send(HOME_CHANNELS.openSettings, { section: 'general' })
+  win.webContents.send(HOME_CHANNELS.openSettings, { section })
 }
 
 function installDockMenu(): void {
@@ -7585,6 +7595,17 @@ app.on('second-instance', (_event, argv, _cwd, additionalData) => {
 installNavigationGuard(app)
 installContextMenu(app, () => contextMenuLabels(currentLang()))
 registerAiIpc()
+let lastAuthPromptAt = 0
+setAiAuthGate(
+  () => hasOcalSession(),
+  () => {
+    const now = Date.now()
+    if (now - lastAuthPromptAt < 2500) return
+    lastAuthPromptAt = now
+    const win = shellWindow ?? BrowserWindow.getFocusedWindow()
+    showSignInPromptWindow(win, () => openSettingsView('account'))
+  },
+)
 const openHomeSettings = (section: 'aiModel' | 'skills'): void => {
   const win = shellWindow
   if (!win || win.isDestroyed()) return
@@ -7883,9 +7904,12 @@ app.whenReady().then(async () => {
   // deferred to ready: labels need currentLang(), which reads app.getLocale()
   installBackToHomeItems()
   installDockMenu()
-  setUpdateCheckInvoker(() => void checkForUpdatesNow())
+  setAboutInvoker(() =>
+    showAboutWindow(shellWindow, app.getVersion(), () => openSettingsView('about')),
+  )
+  setUpdateCheckInvoker(() => openSettingsView('about'))
   // every app's Settings entry (⌘, / Ctrl+,) lands on the shell's Settings view
-  setSettingsInvoker(() => openSettingsView())
+  setSettingsInvoker(() => openSettingsView('general'))
   initAutoUpdater(
     () => shellWindow,
     currentUpdateChannel(),

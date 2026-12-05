@@ -1,6 +1,7 @@
-import { readFileSync } from 'node:fs'
+import { spawn } from 'node:child_process'
+import { createWriteStream, existsSync, readFileSync } from 'node:fs'
 import path from 'node:path'
-import { app, dialog, shell } from 'electron'
+import { app, dialog, net, shell } from 'electron'
 import type { BrowserWindow } from 'electron'
 import { autoUpdater, CancellationToken } from 'electron-updater'
 import { installResumeDownload } from './update-resume'
@@ -541,6 +542,9 @@ let fakeShowAgain: (() => void) | null = null
 let manualCheckInFlight = false
 // set by initAutoUpdater; drops the download state of the channel being left
 let resetDownloadFlow: (() => void) | null = null
+// set by initGitHubUpdater on Windows Inno Setup builds (no app-update.yml)
+let githubCheckNow: (() => Promise<boolean>) | null = null
+let githubSetChannel: ((channel: UpdateChannel) => void) | null = null
 
 // electron-updater feed name per user-facing channel. The platform suffix is
 // appended by electron-updater itself: 'beta' resolves to beta.yml on
@@ -591,6 +595,10 @@ function initialState(version: string): UpdateUiState {
 
 export function applyUpdateChannel(channel: UpdateChannel): void {
   if (!updaterActive) return
+  if (githubSetChannel) {
+    githubSetChannel(channel)
+    return
+  }
   resetDownloadFlow?.()
   // the user asked for this channel: it gets the card, not a quiet download
   quietCheck = false
@@ -633,6 +641,33 @@ export async function checkForUpdatesNow(): Promise<void> {
     dismissedVersion = null
     // the user asked for it: the card, not a quiet download
     quietCheck = false
+    if (githubCheckNow) {
+      let hasUpdate = false
+      try {
+        hasUpdate = await githubCheckNow()
+      } catch (err) {
+        log('manual github check failed:', (err as Error)?.message ?? err)
+        await dialog.showMessageBox({
+          type: 'warning',
+          title: tUpd(lang, 'updTitle'),
+          message: tUpd(lang, 'updCheckFailed'),
+          buttons: ['OK'],
+          defaultId: 0,
+          cancelId: 0,
+        })
+        return
+      }
+      if (hasUpdate) return
+      await dialog.showMessageBox({
+        type: 'info',
+        title: tUpd(lang, 'updTitle'),
+        message: tUpd(lang, 'updUpToDate', { version: app.getVersion() }),
+        buttons: ['OK'],
+        defaultId: 0,
+        cancelId: 0,
+      })
+      return
+    }
     let result
     try {
       result = await autoUpdater.checkForUpdates()
@@ -693,6 +728,12 @@ export function initAutoUpdater(
   // resources/package-type file and installs through DebUpdater). Prompting
   // those users to update manually — "Automatic update failed…" on a plain
   // check — because the updater never started is genoffice#2325.
+  const hasAppUpdateYml = existsSync(path.join(process.resourcesPath, 'app-update.yml'))
+  if (process.platform === 'win32' && !hasAppUpdateYml) {
+    initGitHubUpdater(getWindow, initialChannel, autoCheckEnabled, silentInstallEnabled)
+    return
+  }
+
   if (!app.isPackaged) return
   const isLinuxAppImage = process.platform === 'linux' && Boolean(process.env.APPIMAGE)
   const isLinuxDeb =
@@ -884,6 +925,376 @@ export function initAutoUpdater(
   }
   setTimeout(check, FIRST_CHECK_DELAY_MS)
   setInterval(check, RECHECK_INTERVAL_MS)
+}
+
+interface GitHubAsset {
+  name: string
+  browser_download_url: string
+  size?: number
+}
+
+interface GitHubRelease {
+  tag_name?: string
+  html_url?: string
+  prerelease?: boolean
+  draft?: boolean
+  assets?: GitHubAsset[]
+}
+
+const GITHUB_RELEASES_API = 'https://api.github.com/repos/neelkanth-patel26/ocal-office/releases'
+
+function isNewerVersion(latest: string, current: string): boolean {
+  const parse = (v: string): number[] =>
+    v
+      .replace(/^[vV]/, '')
+      .split('-')[0]
+      .split('.')
+      .map((n) => parseInt(n, 10) || 0)
+  const a = parse(latest)
+  const b = parse(current)
+  const len = Math.max(a.length, b.length)
+  for (let i = 0; i < len; i++) {
+    const x = a[i] ?? 0
+    const y = b[i] ?? 0
+    if (x > y) return true
+    if (x < y) return false
+  }
+  return false
+}
+
+function fetchGitHubJson(url: string): Promise<unknown> {
+  return new Promise((resolve, reject) => {
+    const timer = setTimeout(() => reject(new Error('GitHub API request timed out')), 15_000)
+    const req = net.request({ method: 'GET', url, redirect: 'follow' })
+    req.setHeader('User-Agent', 'Ocal-Office')
+    req.setHeader('Accept', 'application/vnd.github+json')
+    req.on('response', (res) => {
+      let body = ''
+      res.on('data', (chunk) => {
+        body += chunk.toString()
+      })
+      res.on('end', () => {
+        clearTimeout(timer)
+        if (res.statusCode !== 200) {
+          reject(new Error(`GitHub API returned status ${res.statusCode}`))
+          return
+        }
+        try {
+          resolve(JSON.parse(body))
+        } catch (err) {
+          reject(err)
+        }
+      })
+    })
+    req.on('error', (err) => {
+      clearTimeout(timer)
+      reject(err)
+    })
+    req.end()
+  })
+}
+
+async function fetchLatestGitHubRelease(
+  channel: UpdateChannel,
+): Promise<{ version: string; asset: GitHubAsset; pageUrl: string } | null> {
+  let release: GitHubRelease | undefined
+  if (channel === 'beta') {
+    const list = (await fetchGitHubJson(`${GITHUB_RELEASES_API}?per_page=10`)) as GitHubRelease[]
+    release = Array.isArray(list) ? list.find((r) => !r.draft) : undefined
+  } else {
+    release = (await fetchGitHubJson(`${GITHUB_RELEASES_API}/latest`)) as GitHubRelease
+  }
+  if (!release || !release.tag_name) return null
+  const version = release.tag_name.replace(/^[vV]/, '')
+  if (!isNewerVersion(version, app.getVersion())) return null
+
+  const assets = release.assets ?? []
+  const arch = process.arch === 'arm64' ? 'arm64' : 'x64'
+  const asset =
+    assets.find(
+      (a) => a.name.startsWith('Ocal-Office-') && a.name.endsWith('Setup.exe') && a.name.includes(arch),
+    ) ??
+    assets.find((a) => a.name.startsWith('Ocal-Office-') && a.name.endsWith('Setup.exe')) ??
+    assets.find((a) => a.name.endsWith('.exe') && a.name.includes('Setup'))
+  if (!asset) return null
+
+  return {
+    version,
+    asset,
+    pageUrl: release.html_url || DOWNLOAD_PAGE_URL,
+  }
+}
+
+function downloadInstallerWithRetry(
+  url: string,
+  dest: string,
+  knownSize: number,
+  onProgress: (percent: number) => void,
+  isCancelled: () => boolean,
+  retries = 3,
+): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const attempt = (remaining: number): void => {
+      if (isCancelled()) {
+        reject(new Error('Download cancelled'))
+        return
+      }
+      const req = net.request({ method: 'GET', url, redirect: 'follow' })
+      req.setHeader('User-Agent', 'Ocal-Office')
+      req.on('response', (res) => {
+        if (res.statusCode !== 200) {
+          if (remaining > 0 && !isCancelled()) {
+            setTimeout(() => attempt(remaining - 1), 2000)
+          } else {
+            reject(new Error(`Download failed with status ${res.statusCode}`))
+          }
+          return
+        }
+
+        const rawLen = res.headers['content-length']
+        const lenStr = Array.isArray(rawLen) ? rawLen[0] : rawLen
+        let totalBytes = parseInt(lenStr ?? '', 10)
+        if (Number.isNaN(totalBytes) || totalBytes <= 0) totalBytes = knownSize || 0
+
+        let receivedBytes = 0
+        let lastEmit = 0
+        const fileStream = createWriteStream(dest)
+
+        res.on('data', (chunk) => {
+          if (isCancelled()) {
+            fileStream.destroy()
+            req.abort()
+            return
+          }
+          receivedBytes += chunk.length
+          fileStream.write(chunk)
+          const now = Date.now()
+          if (now - lastEmit > 80 || (totalBytes > 0 && receivedBytes >= totalBytes)) {
+            lastEmit = now
+            const pct =
+              totalBytes > 0
+                ? Math.min(100, Math.round((receivedBytes / totalBytes) * 100))
+                : Math.min(95, Math.round((receivedBytes / (80 * 1024 * 1024)) * 100))
+            onProgress(pct)
+          }
+        })
+
+        res.on('end', () => {
+          if (isCancelled()) {
+            fileStream.destroy()
+            reject(new Error('Download cancelled'))
+            return
+          }
+          fileStream.end(() => {
+            onProgress(100)
+            resolve(dest)
+          })
+        })
+
+        res.on('error', (err) => {
+          fileStream.destroy()
+          if (remaining > 0 && !isCancelled()) {
+            setTimeout(() => attempt(remaining - 1), 2000)
+          } else {
+            reject(err)
+          }
+        })
+      })
+      req.on('error', (err) => {
+        if (remaining > 0 && !isCancelled()) {
+          setTimeout(() => attempt(remaining - 1), 2000)
+        } else {
+          reject(err)
+        }
+      })
+      req.end()
+    }
+    attempt(retries)
+  })
+}
+
+function spawnSilentInstaller(installerPath: string, relaunch: boolean): void {
+  if (relaunch) {
+    const cmdLine = `"${installerPath}" /SILENT /SUPPRESSMSGBOXES /NORESTART && start "" "${process.execPath}"`
+    const child = spawn('cmd.exe', ['/c', cmdLine], {
+      detached: true,
+      stdio: 'ignore',
+      windowsHide: true,
+    })
+    child.unref()
+  } else {
+    const child = spawn(installerPath, ['/SILENT', '/SUPPRESSMSGBOXES', '/NORESTART'], {
+      detached: true,
+      stdio: 'ignore',
+      windowsHide: true,
+    })
+    child.unref()
+  }
+}
+
+/**
+ * In-app GitHub Releases + Inno Setup updater for Windows builds without
+ * app-update.yml. Downloads the Inno Setup .exe directly inside the app and
+ * applies it silently on "Restart & Install" (or on quit if silent install is on).
+ */
+function initGitHubUpdater(
+  getWindow: () => BrowserWindow | null,
+  initialChannel: UpdateChannel,
+  autoCheckEnabled: () => boolean,
+  silentInstallEnabled: () => boolean,
+): void {
+  updaterActive = true
+  let currentChannel: UpdateChannel = initialChannel
+  let latestSeenVersion: string | null = null
+  let pendingAsset: GitHubAsset | null = null
+  let downloadedInstallerPath: string | null = null
+  let manualDownloadUrl: string | null = null
+  let failedAttempts = 0
+  let downloadInFlight = false
+  let installOnQuitHooked = false
+  let phase: UpdatePhase = 'available'
+  let percent = 0
+  let downloadGen = 0
+
+  const setPhase = (patch: { phase: UpdatePhase; percent?: number }): void => {
+    phase = patch.phase
+    if (patch.percent !== undefined) percent = patch.percent
+    pushUpdateState(patch)
+  }
+
+  const failDownload = (): void => {
+    if (!downloadInFlight) return
+    downloadInFlight = false
+    failedAttempts += 1
+    setPhase({ phase: failedAttempts >= MANUAL_FALLBACK_AFTER ? 'manual' : 'error' })
+  }
+
+  const hookQuitInstall = (): void => {
+    if (installOnQuitHooked) return
+    installOnQuitHooked = true
+    app.once('will-quit', () => {
+      if (downloadedInstallerPath && existsSync(downloadedInstallerPath)) {
+        spawnSilentInstaller(downloadedInstallerPath, false)
+      }
+    })
+  }
+
+  const startDownload = (): void => {
+    if (downloadInFlight || phase === 'downloaded' || !pendingAsset) return
+    downloadInFlight = true
+    setPhase({ phase: 'downloading', percent: 0 })
+    const gen = ++downloadGen
+    const dest = path.join(app.getPath('temp'), pendingAsset.name)
+
+    downloadInstallerWithRetry(
+      pendingAsset.browser_download_url,
+      dest,
+      pendingAsset.size ?? 0,
+      (pct) => {
+        if (gen !== downloadGen || !downloadInFlight) return
+        setPhase({ phase: 'downloading', percent: pct })
+      },
+      () => gen !== downloadGen,
+    )
+      .then((savedPath) => {
+        if (gen !== downloadGen) return
+        downloadedInstallerPath = savedPath
+        downloadInFlight = false
+        failedAttempts = 0
+        hookQuitInstall()
+        setPhase({ phase: 'downloaded', percent: 100 })
+        log('github update downloaded:', savedPath)
+      })
+      .catch((err) => {
+        if (gen !== downloadGen) return
+        log('github download failed:', err?.message ?? err)
+        failDownload()
+      })
+  }
+
+  const actions = {
+    onDownload: startDownload,
+    onInstall: () => {
+      closeUpdateWindow()
+      const installerPath = downloadedInstallerPath
+      downloadedInstallerPath = null
+      if (!installerPath || !existsSync(installerPath)) return
+      setImmediate(() => {
+        spawnSilentInstaller(installerPath, true)
+        app.quit()
+      })
+    },
+    onLater: () => {
+      dismissedVersion = latestSeenVersion
+      closeUpdateWindow()
+    },
+    onOpenDownload: () => {
+      void shell.openExternal(manualDownloadUrl ?? DOWNLOAD_PAGE_URL)
+    },
+  }
+
+  const runCheck = async (isQuiet: boolean): Promise<boolean> => {
+    const found = await fetchLatestGitHubRelease(currentChannel)
+    if (!found) return false
+    if (isQuiet && found.version === dismissedVersion) return true
+
+    const sameVersionRecheck = found.version === latestSeenVersion
+    if (!sameVersionRecheck && (downloadInFlight || phase === 'downloaded')) {
+      if (!isQuiet && !isUpdateWindowOpen()) {
+        const version = latestSeenVersion ?? found.version
+        showUpdateWindow(getWindow(), { ...initialState(version), phase, percent }, actions)
+      }
+      return true
+    }
+
+    if (!sameVersionRecheck) {
+      failedAttempts = 0
+      phase = 'available'
+      percent = 0
+      downloadedInstallerPath = null
+    }
+    latestSeenVersion = found.version
+    pendingAsset = found.asset
+    manualDownloadUrl = found.asset.browser_download_url || found.pageUrl
+    log('github update available:', found.version)
+
+    if (isQuiet && silentInstallEnabled()) {
+      startDownload()
+      return true
+    }
+    if (sameVersionRecheck && isUpdateWindowOpen()) return true
+    showUpdateWindow(getWindow(), { ...initialState(found.version), phase, percent }, actions)
+    return true
+  }
+
+  githubCheckNow = () => runCheck(false)
+  githubSetChannel = (channel: UpdateChannel) => {
+    if (channel === currentChannel) return
+    currentChannel = channel
+    downloadGen += 1
+    latestSeenVersion = null
+    pendingAsset = null
+    downloadedInstallerPath = null
+    manualDownloadUrl = null
+    failedAttempts = 0
+    downloadInFlight = false
+    phase = 'available'
+    percent = 0
+    clearUpdateState()
+    quietCheck = false
+    runCheck(false).catch((err) => log('github channel check failed:', err?.message ?? err))
+  }
+
+  const backgroundCheck = (): void => {
+    if (!autoCheckEnabled()) return
+    quietCheck = true
+    runCheck(true).catch((err) => log('github background check failed:', err?.message ?? err))
+  }
+
+  if (app.isPackaged) {
+    setTimeout(backgroundCheck, FIRST_CHECK_DELAY_MS)
+    setInterval(backgroundCheck, RECHECK_INTERVAL_MS)
+  }
 }
 
 /** unpacked-run simulation: real window + IPC, fake download that completes */

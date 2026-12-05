@@ -701,12 +701,22 @@ export function checkUpdatesMenuItem(labels: AppMenuLabels): MenuItemConstructor
   }
 }
 
-/** Help > About: a native dialog with the app version — every window's menu
- * gets one, so users can report the exact build they run. */
+let aboutInvoker: (() => void) | null = null
+
+export function setAboutInvoker(invoke: (() => void) | null): void {
+  aboutInvoker = invoke
+}
+
+/** Help > About: invokes the shell's custom About modal when registered, or
+ * falls back to a native dialog with the app version. */
 export function aboutMenuItem(labels: AppMenuLabels): MenuItemConstructorOptions {
   return {
     label: labels.about,
     click: async () => {
+      if (aboutInvoker) {
+        aboutInvoker()
+        return
+      }
       const { app, dialog, clipboard } = await import('electron')
       const version = app.getVersion()
       const canCheck = updateCheckInvoker !== null
@@ -716,7 +726,7 @@ export function aboutMenuItem(labels: AppMenuLabels): MenuItemConstructorOptions
         message: 'Ocal Office',
         detail: `By Gaming Network Studio
 ${labels.version} ${version}
-Based on GenOffice by Mainfunc, Inc. (Apache-2.0)`,
+Apache-2.0 License`,
         buttons: ['OK', labels.copy, ...(canCheck ? [labels.checkUpdates] : [])],
         defaultId: 0,
         cancelId: 0,

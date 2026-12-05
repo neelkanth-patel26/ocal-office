@@ -2138,8 +2138,13 @@ export function IconCursor(props: IconProps) {
 export function IconPen(props: IconProps) {
   return (
     <Svg {...props}>
-      <path d="m3 13 .8-3L10.6 3.2a1.4 1.4 0 0 1 2 0l.2.2a1.4 1.4 0 0 1 0 2L6 12.2 3 13Z" />
-      <path d="M9.6 4.2 11.8 6.4" />
+      <path
+        d="M11.6 2.3a1.5 1.5 0 0 1 2.1 2.1l-6.9 6.9-3.1.9.9-3.1 7-6.8Z"
+        fill="currentColor"
+        stroke="none"
+      />
+      <path d="M9.6 4.3 11.7 6.4" stroke="#ffffff" strokeWidth="1.2" strokeLinecap="round" />
+      <path d="M2.8 13.5h10.4" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" opacity="0.35" />
     </Svg>
   )
 }
@@ -2147,8 +2152,13 @@ export function IconPen(props: IconProps) {
 export function IconHighlighterPen(props: IconProps) {
   return (
     <Svg {...props}>
-      <path d="M 5.68 9.4 10.6 4.47 a 1.21 1.21 0 0 1 1.77 0 l -0.84 -0.84 0.84 0.84 a 1.21 1.21 0 0 1 0 1.77 L 7.44 11.16 l -2.42 0.65 0.65 -2.42 Z" />
-      <path d="M 3.35 13.58 h 9.3" strokeWidth="1" opacity="0.5" />
+      <path
+        d="M10.4 2.3a1.3 1.3 0 0 1 1.8 0l1.5 1.5a1.3 1.3 0 0 1 0 1.8L8.1 11.2l-3.4.9.9-3.4 4.8-6.4Z"
+        fill="currentColor"
+        stroke="none"
+      />
+      <path d="M8.7 4.4 11.6 7.3" stroke="#ffffff" strokeWidth="1.2" strokeLinecap="round" />
+      <rect x="2.4" y="12.6" width="11.2" height="2.2" rx="1.1" fill="currentColor" opacity="0.38" stroke="none" />
     </Svg>
   )
 }
@@ -2156,10 +2166,18 @@ export function IconHighlighterPen(props: IconProps) {
 export function IconPencilInk(props: IconProps) {
   return (
     <Svg {...props}>
-      <path d="M4.2 11.8 3 13l1.2-3.3L10.5 3.4a1.3 1.3 0 0 1 1.9 0l.2.2a1.3 1.3 0 0 1 0 1.9L6.3 11.8H4.2Z" />
-      <path d="M4.2 9.7h2.1v2.1" />
-      <path d="M9.4 4.5 11.5 6.6" />
-      <path d="M3.2 14.2h3" strokeDasharray="0.8 1" />
+      <path
+        d="M11.2 2.4a1.4 1.4 0 0 1 2 0l.4.4a1.4 1.4 0 0 1 0 2L6.9 11.5 3 12.6l1.1-3.9 7.1-6.3Z"
+        fill="currentColor"
+        fillOpacity="0.2"
+        stroke="currentColor"
+        strokeWidth="1.25"
+        strokeLinejoin="round"
+      />
+      <path d="M9.6 4 12 6.4" stroke="currentColor" strokeWidth="1.25" />
+      <path d="M4.1 8.7 6.9 11.5" stroke="currentColor" strokeWidth="1.2" />
+      <path d="M3 12.6l1.2-.3-.9-.9-.3 1.2Z" fill="currentColor" stroke="none" />
+      <path d="M2.8 14.1h10.4" stroke="currentColor" strokeWidth="1.2" strokeDasharray="1.4 1.4" strokeLinecap="round" opacity="0.5" />
     </Svg>
   )
 }
@@ -2353,26 +2371,14 @@ export function GensparkMark({ size = 30 }: { size?: number }) {
       xmlns="http://www.w3.org/2000/svg"
       aria-hidden
     >
-      <rect
-        x="2"
-        y="2"
-        width="20"
-        height="20"
-        rx="5.5"
-        fill="#2563eb"
-        fillOpacity="0.12"
-        stroke="#2563eb"
-        strokeWidth="1.4"
+      <rect x="2" y="2" width="20" height="20" rx="6" fill="#2159DC" />
+      <path
+        d="M10.5 5.8 11.8 9.2l3.4 1.3-3.4 1.3-1.3 3.4-1.3-3.4-3.4-1.3 3.4-1.3 1.3-3.4Z"
+        fill="#FFFFFF"
       />
       <path
-        d="M10.5 6.2 11.7 9.3l3.1 1.2-3.1 1.2-1.2 3.1-1.2-3.1-3.1-1.2 3.1-1.2 1.2-3.1Z"
-        stroke="#2563eb"
-        strokeWidth="1.3"
-        strokeLinejoin="round"
-      />
-      <path
-        d="M16.2 13.5l.6 1.5 1.5.6-1.5.6-.6 1.5-.6-1.5-1.5-.6 1.5-.6.6-1.5Z"
-        fill="#2563eb"
+        d="M16.6 13.8l.7 1.7 1.7.7-1.7.7-.7 1.7-.7-1.7-1.7-.7 1.7-.7.7-1.7Z"
+        fill="#6CE1D2"
       />
     </svg>
   )

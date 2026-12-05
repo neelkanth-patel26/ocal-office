@@ -21,6 +21,7 @@ import {
   writeFile,
 } from 'node:fs/promises'
 import { runCopyEmfHelper } from './copy-emf-helper'
+import { showStyledMessageBox } from '@genoffice/ui/styled-message-box'
 import { refreshCsvDigest } from './csv-digest'
 import { ImportRegistry } from './import-registry'
 import { createServer } from 'node:http'
@@ -109,8 +110,8 @@ import {
   type AiStreamChunk,
   type GenSparkAccountStatus,
   type LegacyAiSettings,
-} from '@genoffice/ai-provider'
-import { shutdownCodexAppServers } from '@genoffice/ai-provider/codex-app-server'
+} from '@ocal/ai-provider'
+import { shutdownCodexAppServers } from '@ocal/ai-provider/codex-app-server'
 import { decodeCsvBuffer } from '@genoffice/xlsx-gateway/gateway/csv-import'
 import type { CsvImportProgress } from '@genoffice/xlsx-gateway/gateway/csv-import'
 import { delimitedImportLimit } from './csv-import-limit'
@@ -2507,9 +2508,7 @@ async function promptRecoveryRestoreNative(
     message: tm('autosaveFoundTitle'),
     detail: recoveryPromptBody(filePath, recoveryPath, onDisk),
   }
-  const answer = parent
-    ? await dialog.showMessageBox(parent, options)
-    : await dialog.showMessageBox(options)
+  const answer = await showStyledMessageBox(parent, options)
   return answer.response === 0 ? 'restore' : 'discard'
 }
 
@@ -3020,10 +3019,7 @@ export async function requestSheetsClose(
     cancelId: 2,
     noLink: true,
   }
-  const { response } =
-    parent && !parent.isDestroyed()
-      ? await dialog.showMessageBox(parent, options)
-      : await dialog.showMessageBox(options)
+  const { response } = await showStyledMessageBox(parent, options)
   if (response === 2) return false
   if (response === 1) return true
   // The window went away (or a quit started) while the prompt was up: don't save

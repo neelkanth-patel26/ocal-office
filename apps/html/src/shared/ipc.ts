@@ -6,7 +6,7 @@ import type {
   AiStreamChunk,
   AiStreamRequest,
   GenSparkAccountStatus,
-} from '@genoffice/ai-provider'
+} from '@ocal/ai-provider'
 
 export const HTML_CHANNELS = {
   consumePending: 'html:consume-pending',

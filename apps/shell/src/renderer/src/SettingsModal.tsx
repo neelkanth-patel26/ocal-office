@@ -9,7 +9,7 @@ import {
   clampAiCustomFontSize,
 } from '@genoffice/ui'
 import type { AiFontSize, AiPanelPrefs, AiPanelSide } from '@genoffice/ui'
-import { getProviderAdapter, thinkingShapeFor } from '@genoffice/ai-provider/browser'
+import { getProviderAdapter, thinkingShapeFor } from '@ocal/ai-provider/browser'
 import type {
   DecisionEndpoint,
   DefaultAppStatus,
@@ -35,7 +35,7 @@ import {
   selectCustomEndpoint,
   upsertCustomEndpoint,
   AI_CUSTOM_PROTOCOLS,
-} from '@genoffice/ai-provider/browser'
+} from '@ocal/ai-provider/browser'
 import type {
   AiCustomCompat,
   AiCustomEndpoint,
@@ -48,7 +48,7 @@ import type {
   AiSearchProviderMeta,
   AiSearchSettings,
   AiSettings,
-} from '@genoffice/ai-provider'
+} from '@ocal/ai-provider'
 import { useI18n } from './locale'
 import type { StringKey, TFunc } from './locale'
 import type {
@@ -346,6 +346,28 @@ function foldModels(providerId: string, models: string[]) {
     current.map((entry) =>
       entry.id === providerId ? { ...entry, models, defaultModel: '' } : entry,
     )
+}
+
+const PROVIDER_KEY_URLS: Record<string, string> = {
+  anthropic: 'https://console.anthropic.com/settings/keys',
+  gemini: 'https://aistudio.google.com/apikey',
+  openai: 'https://platform.openai.com/api-keys',
+  deepseek: 'https://platform.deepseek.com/api_keys',
+  kimi: 'https://platform.moonshot.cn/console/api-keys',
+  glm: 'https://open.bigmodel.cn/usercenter/apikeys',
+  qwen: 'https://dashscope.console.aliyun.com/apiKey',
+  doubao: 'https://console.volcengine.com/ark',
+  xai: 'https://console.x.ai/',
+  mistral: 'https://console.mistral.ai/api-keys/',
+  openrouter: 'https://openrouter.ai/keys',
+  minimax: 'https://platform.minimaxi.com/user-center/basic-information/interface-key',
+  siliconflow: 'https://cloud.siliconflow.cn/account/ak',
+  hunyuan: 'https://console.cloud.tencent.com/cam/capi',
+  cloudflare: 'https://dash.cloudflare.com/profile/api-tokens',
+  atlascloud: 'https://www.atlascloud.ai/',
+  'opencode-zen': 'https://opencode.ai/zen',
+  'opencode-go': 'https://opencode.ai/',
+  requesty: 'https://app.requesty.ai/api-keys',
 }
 
 /** AI model pane: provider / model / key / base URL, saved to userData/ai-settings.json */
@@ -848,7 +870,23 @@ function AiModelPane({ t }: { t: TFunc }) {
                 <label className="set-field-label" htmlFor="set-ai-key">
                   {t('setAiApiKey')}
                 </label>
-                <div className="set-field-desc">{t('setAiKeyHint')}</div>
+                <div className="set-field-desc">
+                  {t('setAiKeyHint')}
+                  {PROVIDER_KEY_URLS[provider] && (
+                    <>
+                      {' '}
+                      <a
+                        href={PROVIDER_KEY_URLS[provider]}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="set-link"
+                        style={{ color: 'var(--accent)', fontWeight: 500, textDecoration: 'underline' }}
+                      >
+                        Get official API key ↗
+                      </a>
+                    </>
+                  )}
+                </div>
               </div>
             </div>
             <input
@@ -1192,16 +1230,18 @@ function AiMediaPane({
         setTestResults(null)
         setSaved(false)
         if (s.media || s.search) {
-          const mediaFallback = mediaCatalog[0]?.id ?? 'openai'
-          const videoFallback = mediaCatalog.find((m) => m.videoAnalysis)?.id ?? 'gemini'
+          const modelMeta = mediaCatalog.find((m) => m.id === (s.provider as string))
+          const imageFallback = (modelMeta?.imageProtocol ? modelMeta.id : undefined) ?? mediaCatalog[0]?.id ?? 'openai'
+          const analysisFallback = (modelMeta?.analysisProtocol ? modelMeta.id : undefined) ?? mediaCatalog[0]?.id ?? 'openai'
+          const videoFallback = (modelMeta?.videoAnalysis ? modelMeta.id : undefined) ?? mediaCatalog.find((m) => m.videoAnalysis)?.id ?? 'gemini'
           const searchFallback = searchCatalog.find((m) => m.id === 'parallel')?.id ?? searchCatalog[0]?.id ?? 'parallel'
           s = {
             ...s,
             media: s.media
               ? {
                   ...s.media,
-                  imageProvider: s.media.imageProvider === 'genspark' ? mediaFallback : s.media.imageProvider,
-                  analysisProvider: s.media.analysisProvider === 'genspark' ? mediaFallback : s.media.analysisProvider,
+                  imageProvider: s.media.imageProvider === 'genspark' ? imageFallback : s.media.imageProvider,
+                  analysisProvider: s.media.analysisProvider === 'genspark' ? analysisFallback : s.media.analysisProvider,
                   videoAnalysisProvider: s.media.videoAnalysisProvider === 'genspark' ? videoFallback : s.media.videoAnalysisProvider,
                 }
               : s.media,
@@ -1253,13 +1293,16 @@ function AiMediaPane({
   }
   const mediaConfigOf = (id: AiMediaProviderId) => {
     const meta = mediaCatalog.find((m) => m.id === id)
-    return (
-      media.providers[id] ?? {
-        apiKey: '',
-        imageModel: meta?.defaultImageModel ?? '',
-        analysisModel: meta?.defaultAnalysisModel ?? '',
-      }
-    )
+    const stored = media.providers[id]
+    const modelCfg = settings.providers?.[id as keyof typeof settings.providers]
+    const fallbackApiKey = modelCfg?.apiKey ?? ''
+    const fallbackBaseUrl = modelCfg?.baseUrl ?? ''
+    return {
+      apiKey: stored?.apiKey || fallbackApiKey,
+      imageModel: stored?.imageModel ?? meta?.defaultImageModel ?? '',
+      analysisModel: stored?.analysisModel ?? meta?.defaultAnalysisModel ?? '',
+      ...(stored?.baseUrl || fallbackBaseUrl ? { baseUrl: stored?.baseUrl || fallbackBaseUrl } : {}),
+    }
   }
   const updateMediaConfig = (
     id: AiMediaProviderId,
@@ -2354,6 +2397,23 @@ export function SettingsModal({
                 <div className="set-field">
                   <div className="set-field-text">
                     <div className="set-field-stack">
+                      <div className="set-field-label">Show AI tools in ribbon</div>
+                      <div className="set-field-desc">
+                        Display Ocal AI and quick AI action buttons in the Home ribbon across editors.
+                      </div>
+                    </div>
+                  </div>
+                  <button
+                    className="set-switch"
+                    role="switch"
+                    aria-checked={aiPrefs.showAiRibbon !== false}
+                    aria-label="Show AI tools in ribbon"
+                    onClick={() => updateAiPrefs({ showAiRibbon: aiPrefs.showAiRibbon === false })}
+                  />
+                </div>
+                <div className="set-field">
+                  <div className="set-field-text">
+                    <div className="set-field-stack">
                       <div className="set-field-label">{t('setAiOpenInNewDocs')}</div>
                       <div className="set-field-desc">{t('setAiOpenInNewDocsDesc')}</div>
                     </div>
@@ -2625,9 +2685,15 @@ export function SettingsModal({
                       <button
                         type="button"
                         className="set-btn primary"
-                        onClick={() => void window.aiOffice.openUpdateDownloadPage?.(updateCheckResult.url)}
+                        onClick={() => {
+                          void window.aiOffice.openUpdateDialog?.().then((opened) => {
+                            if (!opened) {
+                              void window.aiOffice.openUpdateDownloadPage?.(updateCheckResult.url)
+                            }
+                          })
+                        }}
                       >
-                        Download update
+                        Update now
                       </button>
                     ) : (
                       <button

@@ -11,7 +11,7 @@ import type {
   AiStreamChunk,
   AiStreamRequest,
   CodexModelCatalog,
-} from '@genoffice/ai-provider'
+} from '@ocal/ai-provider'
 import type { UpdateChannel, UpdateUiState } from './update-api'
 import type {
   AttachmentInfo,

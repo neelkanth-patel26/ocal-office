@@ -6,6 +6,7 @@ import {
   Dropdown,
   RibbonCollapseButton,
   RibbonExpandButton,
+  useAiPanelPrefs,
   useDismissablePopover,
   useRibbonCollapse,
 } from '@genoffice/ui'
@@ -124,48 +125,55 @@ const toggleList = (editor: Editor | null, list: ListKind) =>
 /** doc + sparkle / pen + sparkle / lines + sparkle, same glyphs as the docs ribbon */
 function AiFeatureIcon({ kind }: { kind: 'summarize' | 'polish' | 'tidy' | 'mindmap' }) {
   return (
-    <svg
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.5"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden
-    >
+    <svg viewBox="0 0 24 24" fill="none" aria-hidden>
       {kind === 'summarize' && (
         <>
-          <path d="M13.875 21H6.5C5.39543 21 4.5 20.1046 4.5 19V5C4.5 3.89543 5.39543 3 6.5 3H17.5C18.6046 3 19.5 3.89543 19.5 5V13" />
-          <path d="M8 7H16" />
-          <path d="M8 10.2H14" />
-          <path d="M8 13.4H12" />
+          <rect x="4" y="3" width="14" height="17" rx="3" fill="#2159DC" />
+          <rect x="7.2" y="7" width="7.6" height="1.7" rx="0.85" fill="#FFFFFF" />
+          <rect x="7.2" y="10.4" width="6" height="1.7" rx="0.85" fill="#FFFFFF" />
+          <rect x="7.2" y="13.8" width="4.2" height="1.7" rx="0.85" fill="#FFFFFF" />
         </>
       )}
       {kind === 'polish' && (
         <>
-          <path d="M5.00012 20.7481L8.80319 20.7482L21.7482 7.80317L17.945 4L5 16.945L5.00012 20.7481Z" />
-          <path d="M15.1406 6.80469L18.9438 10.6079" />
-          <path d="M8 3L8.22106 3.59745C8.51094 4.38087 8.65589 4.77259 8.94166 5.05833C9.22743 5.34409 9.61914 5.48903 10.4026 5.77893L11 6L10.4026 6.22107C9.61914 6.51097 9.22743 6.65592 8.94166 6.94167C8.65589 7.22741 8.51094 7.61913 8.22106 8.40255L8 9L7.77894 8.40255C7.48906 7.61913 7.34411 7.22741 7.05834 6.94167C6.77257 6.65592 6.38086 6.51097 5.59743 6.22107L5 6L5.59743 5.77893C6.38086 5.48903 6.77257 5.34409 7.05834 5.05833C7.34411 4.77259 7.48906 4.38087 7.77894 3.59745L8 3Z" />
+          <path
+            d="M4.5 16.7 16.9 4.3a1.6 1.6 0 0 1 2.3 0l1.5 1.5a1.6 1.6 0 0 1 0 2.3L8.3 20.5H4.5v-3.8Z"
+            fill="#2159DC"
+          />
+          <path d="M14.6 6.6l2.8 2.8" stroke="#FFFFFF" strokeWidth="1.6" strokeLinecap="round" />
+          <path
+            d="M7.5 3.5l.7 1.8 1.8.7-1.8.7-.7 1.8-.7-1.8-1.8-.7 1.8-.7.7-1.8Z"
+            fill="#6CE1D2"
+          />
         </>
       )}
       {kind === 'tidy' && (
         <>
-          <path d="M4 5H20" />
-          <path d="M4 9H16" />
-          <path d="M4 13H11" />
-          <path d="M4 17H10" />
+          <rect x="3.5" y="4.5" width="16.5" height="2.2" rx="1.1" fill="#2159DC" />
+          <rect x="3.5" y="8.8" width="12.5" height="2.2" rx="1.1" fill="#2159DC" />
+          <rect x="3.5" y="13.1" width="8.5" height="2.2" rx="1.1" fill="#2159DC" />
+          <rect x="3.5" y="17.4" width="6.5" height="2.2" rx="1.1" fill="#2159DC" />
         </>
       )}
       {kind === 'mindmap' && (
         <>
-          <rect x="2.5" y="9.5" width="6" height="5" rx="1.5" />
-          <rect x="15.5" y="4" width="6" height="5" rx="1.5" />
-          <rect x="15.5" y="15" width="6" height="5" rx="1.5" />
-          <path d="M8.5 12h3.5M12 12V6.5h3.5M12 12v5.5h3.5" />
+          <path
+            d="M8.5 12h3.5M12 12V6.5h3.5M12 12v5.5h3.5"
+            stroke="#2159DC"
+            strokeWidth="1.8"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+          <rect x="2.5" y="9" width="6" height="6" rx="2" fill="#2159DC" />
+          <rect x="15.5" y="3.8" width="6" height="5.4" rx="1.8" fill="#6CE1D2" />
+          <rect x="15.5" y="14.8" width="6" height="5.4" rx="1.8" fill="#6CE1D2" />
         </>
       )}
-      {kind !== 'polish' && (
-        <path d="M17 14L17.2579 14.697C17.5961 15.611 17.7652 16.068 18.0986 16.4014C18.432 16.7348 18.889 16.9039 19.803 17.2421L20.5 17.5L19.803 17.7579C18.889 18.0961 18.432 18.2652 18.0986 18.5986C17.7652 18.932 17.5961 19.389 17.2579 20.303L17 21L16.7421 20.303C16.4039 19.389 16.2348 18.932 15.9014 18.5986C15.568 18.2652 15.111 18.0961 14.197 17.7579L13.5 17.5L14.197 17.2421C15.111 16.9039 15.568 16.7348 15.9014 16.4014C16.2348 16.068 16.4039 15.611 16.7421 14.697L17 14Z" />
+      {(kind === 'summarize' || kind === 'tidy') && (
+        <path
+          d="M17.2 13.5l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8.8-2Z"
+          fill="#6CE1D2"
+        />
       )}
     </svg>
   )
@@ -301,6 +309,7 @@ export function Ribbon({
   onToggleRedact,
 }: Props) {
   const { t } = useI18n()
+  const showAiRibbon = useAiPanelPrefs().showAiRibbon !== false
   const collapse = useRibbonCollapse('mdapp.ribbonCollapsed', {
     collapse: t('ribbonCollapse'),
     expand: t('ribbonExpand'),
@@ -473,7 +482,9 @@ export function Ribbon({
       </div>
 
       <div className="ribbon-body" data-ribbon-body="">
-        <div className="ribbon-group">
+        {showAiRibbon && (
+          <>
+            <div className="ribbon-group">
           <div className="ribbon-group-items">
             <button
               type="button"
@@ -510,6 +521,8 @@ export function Ribbon({
         </div>
 
         <div className="rb-sep" />
+          </>
+        )}
 
         {!sourceMode && (
           <div className="ribbon-group">

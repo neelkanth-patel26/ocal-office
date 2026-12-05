@@ -114,6 +114,31 @@ function patchHeaders(): void {
   patchLayout(RowHeaderLayout.prototype, 'getCfgOfCurrentRow', 'rows')
 }
 
+function patchCornerPlaceholder(render: any): void {
+  const corner = render?.components?.get(SHEET_VIEW_KEY.LEFT_TOP)
+  if (!corner || corner.__excelCornerPatched) return
+  corner.__excelCornerPatched = true
+  const origDraw = corner._draw
+  if (typeof origDraw !== 'function') return
+  corner._draw = function (ctx: CanvasRenderingContext2D) {
+    origDraw.call(this, ctx)
+    const w = Number(this.width) || 0
+    const h = Number(this.height) || 0
+    if (w < 12 || h < 12) return
+    const pad = 4
+    const tri = Math.min(10, Math.max(6, Math.floor(Math.min(w, h) * 0.45)))
+    ctx.save()
+    ctx.beginPath()
+    ctx.moveTo(w - pad, h - pad)
+    ctx.lineTo(w - pad - tri, h - pad)
+    ctx.lineTo(w - pad, h - pad - tri)
+    ctx.closePath()
+    ctx.fillStyle = '#BFBFBF'
+    ctx.fill()
+    ctx.restore()
+  }
+}
+
 function markHeadersDirty(runtime: UniverRuntime, workbookId: string): void {
   if (!workbookId) return
   try {
@@ -121,7 +146,8 @@ function markHeadersDirty(runtime: UniverRuntime, workbookId: string): void {
       .__getInjector()
       .get(IRenderManagerService)
       .getRenderById(workbookId)
-    for (const key of [SHEET_VIEW_KEY.ROW, SHEET_VIEW_KEY.COLUMN]) {
+    patchCornerPlaceholder(render)
+    for (const key of [SHEET_VIEW_KEY.ROW, SHEET_VIEW_KEY.COLUMN, SHEET_VIEW_KEY.LEFT_TOP]) {
       render?.components?.get(key)?.makeDirty(true)
     }
     render?.scene?.makeDirty(true)

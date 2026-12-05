@@ -4,7 +4,7 @@ import {
   resolveCustomEndpoints,
   resolveProfileCredential,
   type AiCustomProfile,
-} from '@genoffice/ai-provider'
+} from '@ocal/ai-provider'
 import {
   aiChatRequestSchema,
   aiSettingsInputSchema,

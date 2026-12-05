@@ -10,7 +10,7 @@ import {
   type AgentSkill,
   type AgentTransport,
 } from '@genoffice/agent-core'
-import { endpointSupportsVision, type AiSettings } from '@genoffice/ai-provider/browser'
+import { endpointSupportsVision, type AiSettings } from '@ocal/ai-provider/browser'
 import { auditSlideLayout } from '@genoffice/pipelines/slides/layout-audit'
 import { createSlidesSkill, formatSlideDump, type DeckAccess } from './slides-skill'
 import { DESIGN_PARTS, fillTemplate } from '@genoffice/pipelines/slides/design-parts'

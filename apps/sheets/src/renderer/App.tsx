@@ -158,7 +158,7 @@ import {
   withAttachedSkills,
   type AgentImage,
 } from '@genoffice/agent-core'
-import { imageGenerationAvailable, type AiSettings } from '@genoffice/ai-provider/browser'
+import { imageGenerationAvailable, type AiSettings } from '@ocal/ai-provider/browser'
 import { sendRoute } from '../ai/agent-configured'
 import { type WorkbookOperation } from '@genoffice/xlsx-gateway/domain/workbook-dsl'
 import {

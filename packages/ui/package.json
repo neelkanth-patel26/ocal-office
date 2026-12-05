@@ -8,6 +8,7 @@
   "exports": {
     ".": "./src/index.ts",
     "./ai-panel-prefs": "./src/ai-panel-prefs.ts",
+    "./styled-message-box": "./src/styled-message-box.ts",
     "./measurement": "./src/measurement.ts",
     "./use-measurement-unit": "./src/use-measurement-unit.ts",
     "./tokens.css": "./src/tokens.css",
@@ -43,6 +44,6 @@
     "@genoffice/i18n": "*",
     "@genoffice/pptx-render": "*",
     "@genoffice/agent-core": "*",
-    "@genoffice/ai-provider": "*"
+    "@ocal/ai-provider": "*"
   }
 }

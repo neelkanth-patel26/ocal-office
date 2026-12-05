@@ -32,6 +32,8 @@ export interface AiPanelPrefs {
    * The chip is a quick Ask-AI entry; users who find it in the way can turn it
    * off here without losing the AI panel itself. */
   readonly showAiAskTrigger: boolean
+  /** Off: the AI tools group in the Home ribbon is hidden across editors. */
+  readonly showAiRibbon: boolean
 }
 
 export const DEFAULT_AI_PANEL_PREFS: AiPanelPrefs = {
@@ -42,6 +44,7 @@ export const DEFAULT_AI_PANEL_PREFS: AiPanelPrefs = {
   openInNewDocs: true,
   showAiSidebar: true,
   showAiAskTrigger: true,
+  showAiRibbon: true,
 }
 
 export function isAiFontSize(value: unknown): value is AiFontSize {
@@ -76,7 +79,8 @@ export function sameAiPanelPrefs(a: AiPanelPrefs, b: AiPanelPrefs): boolean {
     a.spellcheck === b.spellcheck &&
     a.openInNewDocs === b.openInNewDocs &&
     a.showAiSidebar === b.showAiSidebar &&
-    a.showAiAskTrigger === b.showAiAskTrigger
+    a.showAiAskTrigger === b.showAiAskTrigger &&
+    a.showAiRibbon === b.showAiRibbon
   )
 }
 
@@ -102,5 +106,9 @@ export function normalizeAiPanelPrefs(raw: unknown): AiPanelPrefs {
       typeof obj.showAiAskTrigger === 'boolean'
         ? obj.showAiAskTrigger
         : DEFAULT_AI_PANEL_PREFS.showAiAskTrigger,
+    showAiRibbon:
+      typeof obj.showAiRibbon === 'boolean'
+        ? obj.showAiRibbon
+        : DEFAULT_AI_PANEL_PREFS.showAiRibbon,
   }
 }

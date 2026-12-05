@@ -1,5 +1,6 @@
 import { createHash, randomUUID } from 'node:crypto'
 import { handOffBytes } from './byte-handoff'
+import { showStyledMessageBox } from '@genoffice/ui/styled-message-box'
 import {
   existsSync,
   mkdirSync,
@@ -132,10 +133,10 @@ import {
   type AiStreamRequest,
   type GenSparkAccountStatus,
   type LegacyAiSettings,
-} from '@genoffice/ai-provider'
-import { listCodexModels, shutdownCodexAppServers } from '@genoffice/ai-provider/codex-app-server'
-import { startAiTrace } from '@genoffice/ai-provider/trace'
-import { listCustomModelsForIpc } from '@genoffice/ai-provider/custom-models'
+} from '@ocal/ai-provider'
+import { listCodexModels, shutdownCodexAppServers } from '@ocal/ai-provider/codex-app-server'
+import { startAiTrace } from '@ocal/ai-provider/trace'
+import { listCustomModelsForIpc } from '@ocal/ai-provider/custom-models'
 import {
   ensureGenofficeLogin,
   noteGskCallFailure,
@@ -7681,10 +7682,7 @@ async function maybeRecoverDocBytes(
       : tm('autosaveFoundBody'),
   }
   const parent = BrowserWindow.getFocusedWindow() ?? mainWindow
-  const r =
-    parent && !parent.isDestroyed()
-      ? await dialog.showMessageBox(parent, options)
-      : await dialog.showMessageBox(options)
+  const r = await showStyledMessageBox(parent, options)
   if (r.response === 0) {
     try {
       return { bytes: await readFile(asPath), recovered: true }
@@ -8096,7 +8094,7 @@ const TWIPS_PER_INCH = 1440
 
 // ---- AI settings + chat proxy (main process avoids renderer CORS) ----
 // provider metadata, settings defaults/migration, and per-provider streaming/chat
-// implementations live in @genoffice/ai-provider, shared with apps/sheets.
+// implementations live in @ocal/ai-provider, shared with apps/sheets.
 
 const SETTINGS_PATH = () => userDataPath('ai-settings.json')
 
@@ -11113,10 +11111,7 @@ async function performDocsClose(
       cancelId: 1,
       noLink: true,
     }
-    const { response } =
-      parent && !parent.isDestroyed()
-        ? await dialog.showMessageBox(parent, options)
-        : await dialog.showMessageBox(options)
+    const { response } = await showStyledMessageBox(parent, options)
     return response === 0
   }
   // autosave on (and has a path, already checked when the renderer reported): save silently and proceed; only prompt on failure
@@ -11130,10 +11125,7 @@ async function performDocsClose(
     cancelId: 2,
     noLink: true,
   }
-  const { response } =
-    parent && !parent.isDestroyed()
-      ? await dialog.showMessageBox(parent, options)
-      : await dialog.showMessageBox(options)
+  const { response } = await showStyledMessageBox(parent, options)
   if (response === 2) return false
   if (response === 1) {
     // Explicitly discarded: also drop the recovery copy so the next open doesn't offer it
