@@ -351,7 +351,7 @@ function foldModels(providerId: string, models: string[]) {
 /** AI model pane: provider / model / key / base URL, saved to userData/ai-settings.json */
 function AiModelPane({ t }: { t: TFunc }) {
   const [catalog, setCatalog] = useState<AiCatalogEntry[]>(
-    () => window.aiOffice.getAiProviders?.() ?? [],
+    () => (window.aiOffice.getAiProviders?.() ?? []).filter((p) => p.id !== 'genspark'),
   )
   const [settings, setSettings] = useState<AiSettings | null>(null)
   const [dirty, setDirty] = useState(false)
@@ -391,13 +391,9 @@ function AiModelPane({ t }: { t: TFunc }) {
         setTesting(false)
         setTestResult(null)
         setSaved(false)
-        // The switch is disabled with genspark, so never present it stranded
-        // off. Display-only: s.provider may be the activeProvider fallback for
-        // a half-configured BYOK selection, so writing anything back here would
-        // clobber the stored choice — the main process heals a genuine legacy
-        // genspark+off file itself, judged on the raw stored provider.
-        if (s.provider === 'genspark' && s.gskToolsEnabled === false) {
-          s = { ...s, gskToolsEnabled: true }
+        if (s.provider === 'genspark') {
+          const fallbackProvider = (window.aiOffice.getAiProviders?.() ?? []).find((p) => p.id !== 'genspark')?.id ?? 'anthropic'
+          s = { ...s, provider: fallbackProvider, gskToolsEnabled: false }
         }
         setSettings(s)
         const codex = s.providers.codex
@@ -668,7 +664,7 @@ function AiModelPane({ t }: { t: TFunc }) {
                 : testResult
                   ? testResult.ok
                     ? { kind: 'ok', text: t('setAiTestOk') }
-                    : { kind: 'err', text: testResult.error || t('setAiTestFail') }
+                    : { kind: 'err', text: t('setAiTestFail') }
                   : saved
                     ? { kind: 'ok', text: t('setAiSaved') }
                     : null
@@ -683,6 +679,11 @@ function AiModelPane({ t }: { t: TFunc }) {
         </div>
       </div>
       <p className="set-pane-desc">{t('setAiModelSub')}</p>
+      {testResult && !testResult.ok && (
+        <div className="set-ai-error-banner" role="alert">
+          {formatAiTestError(testResult.error, t('setAiTestFail'))}
+        </div>
+      )}
       <div className="set-field">
         <div className="set-field-text">
           <label className="set-field-label">{t('setAiProvider')}</label>
@@ -1109,26 +1110,6 @@ function AiModelPane({ t }: { t: TFunc }) {
           onBlur={commitMaxTokens}
         />
       </div>
-      <div className="set-field">
-        <div className="set-field-text">
-          <div className="set-field-stack">
-            <div className="set-field-label">{t('setAiGskTools')}</div>
-            <div className="set-field-desc">{t('setAiGskToolsDesc')}</div>
-          </div>
-        </div>
-        {/* locked on with the genspark provider — chat runs through gsk anyway */}
-        <button
-          className="set-switch"
-          role="switch"
-          aria-checked={settings.gskToolsEnabled !== false}
-          aria-label={t('setAiGskTools')}
-          disabled={isGenspark}
-          onClick={() => {
-            setSettings({ ...settings, gskToolsEnabled: settings.gskToolsEnabled === false })
-            touch()
-          }}
-        />
-      </div>
     </>
   )
 }
@@ -1178,10 +1159,10 @@ function AiMediaPane({
   focusBlock?: TestedBlock
 }) {
   const [mediaCatalog] = useState<AiMediaProviderMeta[]>(
-    () => window.aiOffice.getAiMediaProviders?.() ?? [],
+    () => (window.aiOffice.getAiMediaProviders?.() ?? []).filter((p) => p.id !== 'genspark'),
   )
   const [searchCatalog] = useState<AiSearchProviderMeta[]>(
-    () => window.aiOffice.getAiSearchProviders?.() ?? [],
+    () => (window.aiOffice.getAiSearchProviders?.() ?? []).filter((p) => p.id !== 'genspark'),
   )
   const [settings, setSettings] = useState<AiSettings | null>(null)
   const [fileSearch, setFileSearchState] = useState<FileSearchSettings | null>(null)
@@ -1210,6 +1191,28 @@ function AiMediaPane({
         setTesting(false)
         setTestResults(null)
         setSaved(false)
+        if (s.media || s.search) {
+          const mediaFallback = mediaCatalog[0]?.id ?? 'openai'
+          const videoFallback = mediaCatalog.find((m) => m.videoAnalysis)?.id ?? 'gemini'
+          const searchFallback = searchCatalog.find((m) => m.id === 'parallel')?.id ?? searchCatalog[0]?.id ?? 'parallel'
+          s = {
+            ...s,
+            media: s.media
+              ? {
+                  ...s.media,
+                  imageProvider: s.media.imageProvider === 'genspark' ? mediaFallback : s.media.imageProvider,
+                  analysisProvider: s.media.analysisProvider === 'genspark' ? mediaFallback : s.media.analysisProvider,
+                  videoAnalysisProvider: s.media.videoAnalysisProvider === 'genspark' ? videoFallback : s.media.videoAnalysisProvider,
+                }
+              : s.media,
+            search: s.search
+              ? {
+                  ...s.search,
+                  provider: s.search.provider === 'genspark' ? searchFallback : s.search.provider,
+                }
+              : s.search,
+          }
+        }
         setSettings(s)
       })
     }
@@ -1746,6 +1749,28 @@ interface AiStatus {
 }
 
 /** colored feedback pill in the AI pane header: spinner while testing, then success/error */
+function formatAiTestError(raw: string | undefined, fallback: string): string {
+  if (!raw) return fallback
+  const lower = raw.toLowerCase()
+  if (lower.includes('credit_balance_exhausted') || lower.includes('insufficient_quota')) {
+    return 'API credit balance or quota exhausted. Add billing credits on your provider account (ChatGPT Plus does not include API credits).'
+  }
+  if (lower.includes('invalid_api_key') || /\bhttp 401\b/i.test(raw)) {
+    return 'Invalid API key. Check your key and selected provider.'
+  }
+  const jsonStart = raw.indexOf('{')
+  if (jsonStart !== -1) {
+    try {
+      const parsed = JSON.parse(raw.slice(jsonStart)) as { error?: { message?: unknown }; message?: unknown }
+      const msg = parsed?.error?.message ?? parsed?.message
+      if (typeof msg === 'string' && msg.trim()) return msg.trim()
+    } catch {
+      // fall through to raw string
+    }
+  }
+  return raw
+}
+
 function AiStatusPill({ status }: { status: AiStatus | null }) {
   if (!status) return null
   return (
@@ -1863,6 +1888,13 @@ export function SettingsModal({
   const [channel, setChannel] = useState<'stable' | 'beta'>('stable')
   const [appVersion, setAppVersion] = useState('')
   const [githubStars, setGithubStars] = useState<number | null>(null)
+  const [checkingUpdate, setCheckingUpdate] = useState(false)
+  const [updateCheckResult, setUpdateCheckResult] = useState<{
+    checked: boolean
+    isUpdateAvailable: boolean
+    latestVersion: string | null
+    url: string
+  } | null>(null)
   const [updateState, setUpdateState] = useState<UpdateUiState | null>(null)
 
   useEffect(() => {
@@ -2082,13 +2114,13 @@ export function SettingsModal({
             ))}
             <button type="button" className="set-nav-account" onClick={() => setSection('account')}>
               <span className="set-nav-avatar" aria-hidden="true">
-                {(authorName.value || authorName.fallback || email || '?')
+                {(status?.name || authorName.value || authorName.fallback || email || '?')
                   .slice(0, 1)
                   .toUpperCase()}
               </span>
               <span className="set-nav-account-text">
                 <span className="set-nav-account-name">
-                  {authorName.value || authorName.fallback || t('setSecAccount')}
+                  {status?.name || authorName.value || authorName.fallback || t('setSecAccount')}
                 </span>
                 <span className="set-nav-account-email">
                   {loggedIn ? email : t('setNotLoggedIn')}
@@ -2106,7 +2138,7 @@ export function SettingsModal({
                 <h3 className="set-pane-title">{t('setSecAccount')}</h3>
                 <p className="set-pane-desc">{t('setAccountSub')}</p>
                 <Field label={t('setEmail')} value={loggedIn ? email : t('setNotLoggedIn')} />
-                {loggedIn && (
+                {loggedIn && status?.provider !== 'gns' && (
                   <Field
                     label={t('credits')}
                     value={
@@ -2579,7 +2611,52 @@ export function SettingsModal({
               <>
                 <h3 className="set-pane-title">{t('setSecAbout')}</h3>
                 <p className="set-pane-desc">{t('setAboutSub')}</p>
-                <Field label={t('versionLabel')} value={appVersion || '—'} />
+                <Field
+                  label={t('versionLabel')}
+                  value={
+                    updateCheckResult?.checked
+                      ? updateCheckResult.isUpdateAvailable && updateCheckResult.latestVersion
+                        ? `${appVersion || '—'} (v${updateCheckResult.latestVersion} available)`
+                        : `${appVersion || '—'} · Up to date`
+                      : appVersion || '—'
+                  }
+                  action={
+                    updateCheckResult?.isUpdateAvailable ? (
+                      <button
+                        type="button"
+                        className="set-btn primary"
+                        onClick={() => void window.aiOffice.openUpdateDownloadPage?.(updateCheckResult.url)}
+                      >
+                        Download update
+                      </button>
+                    ) : (
+                      <button
+                        type="button"
+                        className="set-btn"
+                        disabled={checkingUpdate}
+                        onClick={() => {
+                          setCheckingUpdate(true)
+                          void window.aiOffice
+                            .checkForUpdates?.()
+                            .then((res) => {
+                              if (res) {
+                                setUpdateCheckResult({
+                                  checked: true,
+                                  isUpdateAvailable: res.isUpdateAvailable,
+                                  latestVersion: res.latestVersion,
+                                  url: res.url,
+                                })
+                              }
+                            })
+                            .catch(() => {})
+                            .finally(() => setCheckingUpdate(false))
+                        }}
+                      >
+                        {checkingUpdate ? 'Checking…' : 'Check for updates'}
+                      </button>
+                    )
+                  }
+                />
                 {updateState && (
                   <div className="set-field">
                     <div className="set-field-text">
@@ -2659,22 +2736,6 @@ export function SettingsModal({
                     }}
                   />
                 </div>
-                <Field
-                  label={t('setGithub')}
-                  value={
-                    githubStars === null
-                      ? 'github.com/genspark-ai/genoffice'
-                      : `github.com/genspark-ai/genoffice · ★ ${formatStars(githubStars)}`
-                  }
-                  action={
-                    <button
-                      className="set-btn"
-                      onClick={() => void window.aiOffice.openGitHubRepo?.()}
-                    >
-                      {t('starOnGitHub')}
-                    </button>
-                  }
-                />
               </>
             )}
           </div>

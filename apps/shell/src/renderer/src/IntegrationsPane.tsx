@@ -54,6 +54,33 @@ export function mcpConfigJson(launch: McpLaunch): string {
 
 const api = () => window.aiOfficeIntegrations
 
+function AgentAvatar({ id }: { id: AgentId }) {
+  if (id === 'agents') {
+    return (
+      <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+        <path
+          d="M2 4.2A1.2 1.2 0 0 1 3.2 3h2.9c.4 0 .77.18 1.02.48L8.1 4.6h4.7A1.2 1.2 0 0 1 14 5.8v6a1.2 1.2 0 0 1-1.2 1.2H3.2A1.2 1.2 0 0 1 2 11.8V4.2z"
+          stroke="currentColor"
+          strokeWidth="1.3"
+          strokeLinejoin="round"
+        />
+      </svg>
+    )
+  }
+  return (
+    <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+      <rect x="2" y="2.5" width="12" height="11" rx="2.2" stroke="currentColor" strokeWidth="1.3" />
+      <path
+        d="M5 6.5 7.2 8.2 5 9.9M8.5 10h2.5"
+        stroke="currentColor"
+        strokeWidth="1.3"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  )
+}
+
 export function IntegrationsPane({
   t,
   onStatus,
@@ -255,7 +282,7 @@ export function IntegrationsPane({
             >
               <div className="set-field">
                 <span className="set-intg-avatar" aria-hidden="true">
-                  {row.label.slice(0, 1).toUpperCase()}
+                  <AgentAvatar id={row.id} />
                 </span>
                 <div className="set-field-text">
                   <div className="set-field-stack">

@@ -3556,7 +3556,7 @@ function Ribbon({
             <GensparkMark size={26} />
           </span>
           <span>
-            <strong>Genspark AI</strong>
+            <strong>Ocal AI</strong>
           </span>
         </button>
         <button

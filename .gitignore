@@ -1,6 +1,7 @@
 node_modules
 out/
 dist/
+dist-inno/
 release/
 *.log
 .DS_Store

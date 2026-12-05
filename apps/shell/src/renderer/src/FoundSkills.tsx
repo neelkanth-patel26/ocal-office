@@ -306,7 +306,14 @@ function SkillRow({
     <div className="set-skill-card" style={{ '--i': index } as CSSProperties}>
       <div className="set-skill-head">
         <span className="set-skill-icon" aria-hidden="true">
-          {skill.name.slice(0, 1).toUpperCase()}
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+            <path
+              d="M8 2.2 9.4 5.8l3.6 1.4-3.6 1.4L8 12.2 6.6 8.6 3 7.2l3.6-1.4L8 2.2Z"
+              stroke="currentColor"
+              strokeWidth="1.3"
+              strokeLinejoin="round"
+            />
+          </svg>
         </span>
         <div className="set-skill-text">
           <div className="set-skill-name">{skill.name}</div>

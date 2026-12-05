@@ -94,14 +94,12 @@ body.overlay-title-bar .tab-bar-drag-spacer {
   position: relative;
   display: flex;
   align-items: center;
-  gap: 8px;
-  /* tab body is 34px tall and sits flush with the bar bottom; the 6px
-   * bottom padding centers content in the upper 28px band, on the same
-   * line as the hover capsule — measured from Chrome, whose favicons sit
-   * 3px above the tab's geometric center */
+  gap: 7px;
+  /* tab body is 34px tall and sits flush with the bar bottom; the 4px
+   * bottom padding centers content cleanly in the active tab */
   margin-top: 6px;
-  /* 12px left = 3px plate inset + 9px icon-to-plate, per Chrome @2x */
-  padding: 0 8px 6px 12px;
+  /* 12px left = 3px plate inset + 9px icon-to-plate */
+  padding: 0 9px 4px 12px;
   /* Chrome tabs shrink under pressure but never grow past 240px */
   flex: 0 1 240px;
   min-width: 104px;
@@ -200,28 +198,28 @@ body.overlay-title-bar .tab-bar-drag-spacer {
 /* active shape: same side edges, full height, top corners only */
 .tab-item.active .tab-plate {
   inset: 0 3px;
-  border-radius: 10px 10px 0 0;
+  border-radius: 8px 8px 0 0;
   background: var(--surface);
 }
 
-/* concave feet joining the active plate to the white content area below */
+/* concave feet joining the active plate to the content area below */
 .tab-item.active .tab-plate::before,
 .tab-item.active .tab-plate::after {
   content: '';
   position: absolute;
   bottom: 0;
-  width: 10px;
-  height: 10px;
+  width: 8px;
+  height: 8px;
 }
 
 .tab-item.active .tab-plate::before {
-  left: -10px;
-  background: radial-gradient(circle at 0 0, transparent 9.5px, var(--surface) 10px);
+  left: -8px;
+  background: radial-gradient(circle at 0 0, transparent 7.5px, var(--surface) 8px);
 }
 
 .tab-item.active .tab-plate::after {
-  right: -10px;
-  background: radial-gradient(circle at 100% 0, transparent 9.5px, var(--surface) 10px);
+  right: -8px;
+  background: radial-gradient(circle at 100% 0, transparent 7.5px, var(--surface) 8px);
 }
 
 /* mid drag-to-reorder: the dragged tab's plate carries a lift shadow */
@@ -286,16 +284,23 @@ body.overlay-title-bar .tab-bar-drag-spacer {
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 16px;
-  height: 16px;
+  width: 18px;
+  height: 18px;
   border: none;
   border-radius: 50%;
   background: transparent;
   color: inherit;
-  font-size: 13px;
-  line-height: 1;
+  opacity: 0.72;
   padding: 0;
   cursor: pointer;
+  transition:
+    background 0.12s,
+    opacity 0.12s;
+}
+
+.tab-item.active .tab-close,
+.tab-close:hover {
+  opacity: 1;
 }
 
 .tab-close:hover {

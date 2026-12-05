@@ -403,6 +403,17 @@ const homeApi: HomeApi = {
     const result: unknown = await ipcRenderer.invoke('update:open-for-update')
     return result === true
   },
+  async checkForUpdates() {
+    return (await ipcRenderer.invoke('update:check-github')) as {
+      currentVersion: string
+      latestVersion: string | null
+      isUpdateAvailable: boolean
+      url: string
+    }
+  },
+  async openUpdateDownloadPage(url) {
+    await ipcRenderer.invoke('update:open-download-page', url)
+  },
   onUpdateStateChanged(handler: (state: UpdateUiState) => void) {
     const listener = (_e: IpcRendererEvent, state: UpdateUiState) => handler(state)
     ipcRenderer.on('update:state-changed', listener)

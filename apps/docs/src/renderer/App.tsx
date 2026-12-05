@@ -12896,7 +12896,8 @@ export function App() {
                     aria-label={t('ribbonPrintLayout')}
                     onClick={() => switchView('print')}
                   >
-                    <IconPrintLayout size={14} />
+                    <IconPrintLayout size={13} />
+                    <span>Print</span>
                   </button>
                   <button
                     className={`status-view-btn${viewMode === 'web' ? ' on' : ''}`}
@@ -12904,31 +12905,8 @@ export function App() {
                     aria-label={t('ribbonWebLayout')}
                     onClick={() => switchView('web')}
                   >
-                    <IconWebLayout size={14} />
-                  </button>
-                  <button
-                    className={`status-view-btn${viewMode === 'outline' ? ' on' : ''}`}
-                    data-tip={t('ribbonOutlineView')}
-                    aria-label={t('ribbonOutlineView')}
-                    onClick={() => switchView('outline')}
-                  >
-                    <IconOutlineView size={14} />
-                  </button>
-                  <button
-                    className={`status-view-btn${viewMode === 'draft' ? ' on' : ''}`}
-                    data-tip={t('ribbonDraft')}
-                    aria-label={t('ribbonDraft')}
-                    onClick={() => switchView('draft')}
-                  >
-                    <IconDraftView size={14} />
-                  </button>
-                  <button
-                    className={`status-view-btn${viewMode === 'story' ? ' on' : ''}`}
-                    data-tip={t('ribbonStoryView')}
-                    aria-label={t('ribbonStoryView')}
-                    onClick={() => switchView('story')}
-                  >
-                    <IconStoryView size={14} />
+                    <IconWebLayout size={13} />
+                    <span>Web</span>
                   </button>
                   <button
                     className={`status-view-btn${readMode ? ' on' : ''}`}
@@ -12936,7 +12914,8 @@ export function App() {
                     aria-label={t('ribbonReadMode')}
                     onClick={() => setReadModeExclusive(!readMode)}
                   >
-                    <IconReadMode size={14} />
+                    <IconReadMode size={13} />
+                    <span>Read</span>
                   </button>
                 </div>
               )}

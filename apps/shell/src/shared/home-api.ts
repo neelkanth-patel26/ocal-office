@@ -419,6 +419,15 @@ export interface HomeApi {
   getUpdateState(): Promise<UpdateUiState | null>
   /** re-open the (minimized) update dialog; a not-yet-started download also starts */
   openUpdateDialog(): Promise<boolean>
+  /** check GitHub releases (neelkanth-patel26/ocal-office) for a newer version */
+  checkForUpdates(): Promise<{
+    currentVersion: string
+    latestVersion: string | null
+    isUpdateAvailable: boolean
+    url: string
+  }>
+  /** open the GitHub releases download page */
+  openUpdateDownloadPage(url?: string): Promise<void>
   onUpdateStateChanged(handler: (state: UpdateUiState) => void): () => void
   /** whether the first-run onboarding has been completed or skipped (persisted in userData/app-settings.json) */
   onboardingSeen(): Promise<boolean>

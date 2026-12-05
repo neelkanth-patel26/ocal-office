@@ -612,7 +612,14 @@ export function TabBar() {
                     void window.aiOfficeTabs.close(tab.id)
                   }}
                 >
-                  ×
+                  <svg width="10" height="10" viewBox="0 0 10 10" fill="none" aria-hidden="true">
+                    <path
+                      d="M2 2l6 6M8 2L2 8"
+                      stroke="currentColor"
+                      strokeWidth="1.4"
+                      strokeLinecap="round"
+                    />
+                  </svg>
                 </button>
               )}
             </div>

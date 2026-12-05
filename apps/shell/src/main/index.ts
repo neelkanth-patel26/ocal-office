@@ -860,7 +860,7 @@ let cachedGithubStars: number | null = null
 async function fetchGithubStars(): Promise<number | null> {
   if (cachedGithubStars !== null) return cachedGithubStars
   try {
-    const response = await fetch('https://api.github.com/repos/genspark-ai/genoffice', {
+    const response = await fetch('https://api.github.com/repos/neelkanth-patel26/ocal-office', {
       headers: { Accept: 'application/vnd.github+json' },
       signal: AbortSignal.timeout(5000),
     })
@@ -6005,9 +6005,44 @@ function registerHomeIpc(): void {
   })
 
   ipcMain.handle(HOME_CHANNELS.openGitHubRepo, () => {
-    shell.openExternal(GITHUB_REPO_URL).catch(() => {
+    shell.openExternal('https://github.com/neelkanth-patel26/ocal-office').catch(() => {
       // no browser handler available; nothing actionable for the user here
     })
+  })
+
+  ipcMain.handle('update:check-github', async () => {
+    const currentVersion = app.getVersion()
+    const fallbackUrl = 'https://github.com/neelkanth-patel26/ocal-office/releases/latest'
+    try {
+      const response = await fetch('https://api.github.com/repos/neelkanth-patel26/ocal-office/releases/latest', {
+        headers: { Accept: 'application/vnd.github+json', 'User-Agent': 'Ocal-Office' },
+        signal: AbortSignal.timeout(8000),
+      })
+      if (!response.ok) return { currentVersion, latestVersion: null, isUpdateAvailable: false, url: fallbackUrl }
+      const json = (await response.json()) as { tag_name?: string; html_url?: string }
+      const latest = (json.tag_name ?? '').replace(/^[vV]/, '') || null
+      const compare = (a: string, b: string) => {
+        const pa = a.split('.').map((n) => parseInt(n, 10) || 0)
+        const pb = b.split('.').map((n) => parseInt(n, 10) || 0)
+        for (let i = 0; i < Math.max(pa.length, pb.length); i++) {
+          const diff = (pa[i] ?? 0) - (pb[i] ?? 0)
+          if (diff !== 0) return diff > 0
+        }
+        return false
+      }
+      const isUpdateAvailable = Boolean(latest && compare(latest, currentVersion))
+      return { currentVersion, latestVersion: latest, isUpdateAvailable, url: json.html_url || fallbackUrl }
+    } catch {
+      return { currentVersion, latestVersion: null, isUpdateAvailable: false, url: fallbackUrl }
+    }
+  })
+
+  ipcMain.handle('update:open-download-page', (_event, url?: unknown) => {
+    const target =
+      typeof url === 'string' && url.startsWith('https://github.com/neelkanth-patel26/ocal-office')
+        ? url
+        : 'https://github.com/neelkanth-patel26/ocal-office/releases/latest'
+    void shell.openExternal(target).catch(() => {})
   })
 
   ipcMain.handle(HOME_CHANNELS.githubStars, () => fetchGithubStars())
@@ -7295,11 +7330,119 @@ ipcMain.handle(PDF_CHANNELS.convertOffice, async (e, format: unknown) => {
   else if (format === 'pptx') await exportPdfAsPptxLocal()
 })
 
-function openThirdPartyNotices(): Promise<string> {
-  const path = app.isPackaged
+let noticesWin: BrowserWindow | null = null
+
+function openThirdPartyNotices(): void {
+  if (noticesWin && !noticesWin.isDestroyed()) {
+    noticesWin.focus()
+    return
+  }
+  const noticesPath = app.isPackaged
     ? join(process.resourcesPath, 'THIRD-PARTY-NOTICES.txt')
     : join(app.getAppPath(), 'build', 'THIRD-PARTY-NOTICES.txt')
-  return shell.openPath(path)
+  let text = ''
+  try {
+    text = readFileSync(noticesPath, 'utf8')
+  } catch {
+    text = 'Ocal Office — Third-Party Software Notices\nBy Gaming Network Studio\n\nNotice file not found.'
+  }
+  const dark = nativeTheme.shouldUseDarkColors
+  const parent = BrowserWindow.getFocusedWindow() ?? BrowserWindow.getAllWindows()[0] ?? undefined
+  noticesWin = new BrowserWindow({
+    width: 740,
+    height: 580,
+    minWidth: 520,
+    minHeight: 400,
+    parent,
+    modal: Boolean(parent),
+    show: false,
+    autoHideMenuBar: true,
+    title: 'Ocal Office — Third-Party Notices',
+    backgroundColor: dark ? '#18181b' : '#ffffff',
+    webPreferences: {
+      sandbox: true,
+      contextIsolation: true,
+      nodeIntegration: false,
+    },
+  })
+  const escaped = text
+    .replaceAll('&', '&amp;')
+    .replaceAll('<', '&lt;')
+    .replaceAll('>', '&gt;')
+  const html = `<!doctype html>
+<html>
+<head>
+<meta charset="utf-8" />
+<title>Ocal Office — Third-Party Notices</title>
+<style>
+  :root { color-scheme: ${dark ? 'dark' : 'light'}; }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: ${dark ? '#18181b' : '#f8fafc'};
+    color: ${dark ? '#e4e4e7' : '#18181b'};
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+  }
+  header {
+    padding: 16px 20px;
+    border-bottom: 1px solid ${dark ? '#27272a' : '#e2e8f0'};
+    background: ${dark ? '#1f1f23' : '#ffffff'};
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  h1 { margin: 0; font-size: 16px; font-weight: 600; }
+  .sub { margin-top: 2px; font-size: 12px; color: ${dark ? '#a1a1aa' : '#64748b'}; }
+  button {
+    padding: 6px 14px;
+    border-radius: 7px;
+    border: 1px solid ${dark ? '#3f3f46' : '#cbd5e1'};
+    background: ${dark ? '#27272a' : '#ffffff'};
+    color: inherit;
+    font: inherit;
+    font-size: 12.5px;
+    font-weight: 500;
+    cursor: pointer;
+  }
+  button:hover { background: ${dark ? '#3f3f46' : '#f1f5f9'}; }
+  main {
+    flex: 1;
+    overflow: auto;
+    padding: 16px 20px;
+  }
+  pre {
+    margin: 0;
+    white-space: pre-wrap;
+    word-break: break-word;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 12px;
+    line-height: 1.55;
+  }
+</style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>Ocal Office — Third-Party Notices</h1>
+      <div class="sub">Version ${app.getVersion()} · By Gaming Network Studio</div>
+    </div>
+    <button onclick="window.close()">Close</button>
+  </header>
+  <main><pre>${escaped}</pre></main>
+  <script>window.addEventListener('keydown', (e) => { if (e.key === 'Escape') window.close(); });</script>
+</body>
+</html>`
+  const htmlPath = join(app.getPath('temp'), 'ocal-third-party-notices.html')
+  writeFileSync(htmlPath, html, 'utf8')
+  noticesWin.once('ready-to-show', () => noticesWin?.show())
+  noticesWin.on('closed', () => {
+    noticesWin = null
+  })
+  void noticesWin.loadFile(htmlPath)
 }
 
 /** every module's File menu gets a way back to the launcher */
