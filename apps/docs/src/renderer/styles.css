@@ -1532,6 +1532,12 @@ span.rb-group-menu-button::after,
   margin: 0 auto;
 }
 
+.rb-big:not(.ai-entry):not(.active):not(:hover) .rb-big-icon,
+.rb-small:not(.active):not(:hover) svg,
+.rb-icon:not(.active):not(:hover):not(:disabled) {
+  opacity: 0.72;
+}
+
 /* split button: main action + caret dropdown */
 .rb-split-wrap {
   position: relative;
@@ -3354,6 +3360,33 @@ th[data-rev-fmt] {
   scrollbar-gutter: stable;
   --scroll-pad-x: 24px;
   padding: 26px var(--scroll-pad-x) 140px;
+}
+
+.editor-scroll::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+.editor-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.editor-scroll::-webkit-scrollbar-button {
+  display: none;
+  width: 0;
+  height: 0;
+}
+
+.editor-scroll::-webkit-scrollbar-thumb {
+  border: 2px solid transparent;
+  border-radius: 999px;
+  background: var(--docs-scroll-thumb);
+  background-clip: padding-box;
+}
+
+.editor-scroll::-webkit-scrollbar-thumb:hover {
+  background: var(--muted);
+  background-clip: padding-box;
 }
 
 .editor-scroll.image-drop-target .doc-page {

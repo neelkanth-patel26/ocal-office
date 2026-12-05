@@ -4,7 +4,7 @@ import { join } from 'node:path'
 import type { AccountLoginEvent, AccountStatus } from '../shared/home-api'
 
 export function ocalAccountOrigin(): string {
-  const url = new URL(process.env.OCAL_ACCOUNT_URL || (app.isPackaged ? 'https://gamingnetworkstudio.com' : 'http://localhost:3000'))
+  const url = new URL(process.env.OCAL_ACCOUNT_URL || 'https://gamingnetworkstudio.vercel.app')
   if (url.protocol !== 'https:' && !(url.protocol === 'http:' && ['localhost', '127.0.0.1'].includes(url.hostname))) throw new Error('Account URL must use HTTPS')
   if (url.username || url.password || url.pathname !== '/' || url.search || url.hash) throw new Error('Account URL must be an origin')
   return url.origin
