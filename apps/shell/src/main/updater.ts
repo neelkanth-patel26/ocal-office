@@ -1,5 +1,5 @@
 import { spawn } from 'node:child_process'
-import { createWriteStream, existsSync, readFileSync } from 'node:fs'
+import { createWriteStream, existsSync, readFileSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
 import { app, dialog, net, shell } from 'electron'
 import type { BrowserWindow } from 'electron'
@@ -728,7 +728,9 @@ export function initAutoUpdater(
   // resources/package-type file and installs through DebUpdater). Prompting
   // those users to update manually — "Automatic update failed…" on a plain
   // check — because the updater never started is genoffice#2325.
-  const hasAppUpdateYml = existsSync(path.join(process.resourcesPath, 'app-update.yml'))
+  const hasAppUpdateYml = process.resourcesPath
+    ? existsSync(path.join(process.resourcesPath, 'app-update.yml'))
+    : false
   if (process.platform === 'win32' && !hasAppUpdateYml) {
     initGitHubUpdater(getWindow, initialChannel, autoCheckEnabled, silentInstallEnabled)
     return
@@ -1085,6 +1087,15 @@ function downloadInstallerWithRetry(
             reject(new Error('Download cancelled'))
             return
           }
+          if (totalBytes > 0 && receivedBytes < totalBytes) {
+            fileStream.destroy()
+            if (remaining > 0 && !isCancelled()) {
+              setTimeout(() => attempt(remaining - 1), 2000)
+            } else {
+              reject(new Error(`Incomplete download: ${receivedBytes} of ${totalBytes} bytes`))
+            }
+            return
+          }
           fileStream.end(() => {
             onProgress(100)
             resolve(dest)
@@ -1113,23 +1124,45 @@ function downloadInstallerWithRetry(
   })
 }
 
+function psSingleQuote(value: string): string {
+  return `'${value.replace(/'/g, "''")}'`
+}
+
 function spawnSilentInstaller(installerPath: string, relaunch: boolean): void {
-  if (relaunch) {
-    const cmdLine = `"${installerPath}" /SILENT /SUPPRESSMSGBOXES /NORESTART && start "" "${process.execPath}"`
-    const child = spawn('cmd.exe', ['/c', cmdLine], {
+  const tempDir = app.getPath('temp')
+  const appDir = path.dirname(process.execPath)
+  const scriptPath = path.join(tempDir, `ocal-office-apply-update-${process.pid}.ps1`)
+  const innoLogPath = path.join(tempDir, 'ocal-office-inno-update.log')
+  const psScript = [
+    `$ErrorActionPreference = 'SilentlyContinue'`,
+    `$targetPid = ${process.pid}`,
+    `$installer = ${psSingleQuote(installerPath)}`,
+    `$appDir = ${psSingleQuote(appDir)}`,
+    `$exePath = ${psSingleQuote(process.execPath)}`,
+    `$innoLog = ${psSingleQuote(innoLogPath)}`,
+    `Wait-Process -Id $targetPid -Timeout 15 -ErrorAction SilentlyContinue`,
+    `Start-Sleep -Milliseconds 400`,
+    `Get-Process -Name 'Ocal Office' -ErrorAction SilentlyContinue | Where-Object { $_.Path -eq $exePath } | Stop-Process -Force -ErrorAction SilentlyContinue`,
+    `Start-Sleep -Milliseconds 300`,
+    `$innoArgs = @('/SP-', '/SILENT', '/SUPPRESSMSGBOXES', '/NORESTART', '/CLOSEAPPLICATIONS', '/FORCECLOSEAPPLICATIONS', ('/DIR="' + $appDir + '"'), ('/LOG="' + $innoLog + '"'))`,
+    `$proc = Start-Process -FilePath $installer -ArgumentList $innoArgs -PassThru -Wait`,
+    relaunch ? `Start-Process -FilePath $exePath` : '',
+    `Remove-Item -LiteralPath $PSCommandPath -Force -ErrorAction SilentlyContinue`,
+  ]
+    .filter(Boolean)
+    .join('\r\n')
+
+  writeFileSync(scriptPath, psScript, 'utf8')
+  const child = spawn(
+    'powershell.exe',
+    ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-WindowStyle', 'Hidden', '-File', scriptPath],
+    {
       detached: true,
       stdio: 'ignore',
       windowsHide: true,
-    })
-    child.unref()
-  } else {
-    const child = spawn(installerPath, ['/SILENT', '/SUPPRESSMSGBOXES', '/NORESTART'], {
-      detached: true,
-      stdio: 'ignore',
-      windowsHide: true,
-    })
-    child.unref()
-  }
+    },
+  )
+  child.unref()
 }
 
 /**

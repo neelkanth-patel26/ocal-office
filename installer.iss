@@ -1,12 +1,12 @@
 ; ============================================================
 ;  Ocal Office - Inno Setup 6 Installer
-;  Version  : 0.12.59
+;  Version  : 0.12.60
 ;  Builder  : Gaming Network Studio
 ;  Compiler : Inno Setup 6
 ; ============================================================
 
 #define MyAppName "Ocal Office"
-#define MyAppVersion "0.12.59"
+#define MyAppVersion "0.12.60"
 #define MyAppPublisher "Gaming Network Studio"
 #define MyAppURL "https://github.com/neelkanth-patel26/ocal-office"
 #define MyAppExeName "Ocal Office.exe"

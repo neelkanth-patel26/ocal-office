@@ -1,8 +1,8 @@
 {
-  "tag_name": "v0.12.59",
+  "tag_name": "v0.12.60",
   "target_commitish": "main",
-  "name": "Ocal Office v0.12.59 Stable",
-  "body": "## Ocal Office v0.12.59\n\n### What's New & Fixed\n- **Windows Notepad Replacement (`.txt` / `.log`)**: Full plain-text support across Quick start, `+` new tab menu, tab labels/badges, file associations, and **Set as Default App**, plus a fix for the `TypeError` crash when closing Markdown/Text tabs.\n- **Portrait File Icons**: Regenerated multi-resolution desktop and file-association icons (`docx`, `xlsx`, `pptx`, `pdf`, `md`, `html`, `json`, `txt`).\n- **`ocaloffice` MCP CLI Fixes**: Fixed MCP CLI launcher paths and `ocaloffice` naming on Windows.\n- **Settings & External Links**: Fixed **Get official API key ↗** to open in your default browser, and removed remaining legacy `genoffice`/`genspark` references.\n- **UI Polish**: Softened monochrome ribbon icons and updated PDF/HTML AI ribbon icons.\n",
+  "name": "Ocal Office v0.12.60 Hotfix",
+  "body": "## Ocal Office v0.12.60 (Hotfix)\n\n### Fixed\n- **In-App Auto-Updater on Windows**: Fixed the bug where clicking **Restart to install** closed the app without applying the downloaded update. Replaced the broken `cmd.exe` launcher with a detached PowerShell updater script that waits for Electron processes to exit, runs the Inno Setup installer silently against the current install directory, and relaunches Ocal Office.\n- **Update Download Integrity**: Added incomplete-download detection and retry when a stream ends before `Content-Length` is reached.\n",
   "draft": false,
   "prerelease": false
 }
