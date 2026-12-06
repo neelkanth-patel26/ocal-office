@@ -9,7 +9,7 @@ const PPTX_RE = /\.(pptx|ppt|odp|otp)$/i
 const PDF_RE = /\.pdf$/i
 const HTML_RE = /\.html?$/i
 
-const TEXT_RE = /\.(md|markdown|txt|json)$/i
+const TEXT_RE = /\.(md|markdown|txt|log|json)$/i
 
 export { DOCX_RE, XLSX_RE, PPTX_RE, PDF_RE, HTML_RE, TEXT_RE }
 

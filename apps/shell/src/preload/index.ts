@@ -263,6 +263,9 @@ const homeApi: HomeApi = {
   async newPdf(opts) {
     await ipcRenderer.invoke(HOME_CHANNELS.newPdf, opts)
   },
+  async newTxt(opts) {
+    await ipcRenderer.invoke(HOME_CHANNELS.newTxt, opts)
+  },
   async removeRecent(paths) {
     await ipcRenderer.invoke(HOME_CHANNELS.removeRecent, paths)
   },
@@ -636,6 +639,9 @@ const homeApi: HomeApi = {
   },
   async openGitHubRepo() {
     await ipcRenderer.invoke(HOME_CHANNELS.openGitHubRepo)
+  },
+  async openExternal(url) {
+    await ipcRenderer.invoke(HOME_CHANNELS.openExternal, url)
   },
   async githubStars() {
     const result: unknown = await ipcRenderer.invoke(HOME_CHANNELS.githubStars)

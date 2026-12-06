@@ -99,7 +99,7 @@
 }
 .ocal-home-content .quick-cards {
   display: grid;
-  grid-template-columns: repeat(6, minmax(110px, 170px));
+  grid-template-columns: repeat(7, minmax(105px, 165px));
   gap: 10px;
 }
 .ocal-home-content .quick-card {

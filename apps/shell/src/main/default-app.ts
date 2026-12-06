@@ -70,6 +70,11 @@ const WINDOWS_LINEUP_ASSOCS: ReadonlyArray<readonly [string, string, string]> = 
   ['.odp', 'OcalOffice.PPTX', 'Ocal Office Presentation'],
   ['.md', 'OcalOffice.MD', 'Ocal Markdown Document'],
   ['.markdown', 'OcalOffice.MD', 'Ocal Markdown Document'],
+  ['.txt', 'OcalOffice.TXT', 'Ocal Text Document'],
+  ['.log', 'OcalOffice.TXT', 'Ocal Text Document'],
+  ['.json', 'OcalOffice.JSON', 'Ocal JSON Document'],
+  ['.html', 'OcalOffice.HTML', 'Ocal HTML Document'],
+  ['.htm', 'OcalOffice.HTML', 'Ocal HTML Document'],
   ['.pdf', 'OcalOffice.PDF', 'Ocal PDF Document'],
 ]
 

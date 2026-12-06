@@ -166,16 +166,16 @@ describe('Settings → Integrations', () => {
     expect(examples).toHaveLength(3)
     expect(examples.every((row) => row.querySelector('button'))).toBe(true)
     expect(host.textContent).toContain('through the command line or MCP')
-    expect(host.textContent).toContain('npx skills add genspark-ai/genoffice')
+    expect(host.textContent).toContain('npx skills add neelkanth-patel26/ocal-office')
     // MCP block: the launcher itself while genoffice is not on the PATH, as a command and as JSON
     const mcp = [...host.querySelectorAll('.set-intg-mcp code')].map((c) => c.textContent)
     expect(mcp[0]).toBe(
-      'claude mcp add --transport stdio genoffice -- /Applications/GenOffice.app/Contents/Resources/cli/genoffice mcp',
+      'claude mcp add --transport stdio ocaloffice -- /Applications/GenOffice.app/Contents/Resources/cli/ocaloffice mcp',
     )
     expect(JSON.parse(mcp[1]!)).toEqual({
       mcpServers: {
-        genoffice: {
-          command: '/Applications/GenOffice.app/Contents/Resources/cli/genoffice',
+        ocaloffice: {
+          command: '/Applications/GenOffice.app/Contents/Resources/cli/ocaloffice',
           args: ['mcp'],
         },
       },
@@ -216,23 +216,23 @@ describe('Settings → Integrations', () => {
         status: 'present',
         launcherDir: '/Applications/GenOffice.app/Contents/Resources/cli',
       }),
-    ).toEqual({ command: 'genoffice', args: ['mcp'] })
+    ).toEqual({ command: 'ocaloffice', args: ['mcp'] })
     const winDir = 'C:\\Users\\Jane Doe\\AppData\\Local\\Programs\\GenOffice\\resources\\cli'
     const win = {
-      command: `${winDir}\\..\\..\\GenOffice.exe`,
+      command: `${winDir}\\..\\..\\Ocal Office.exe`,
       args: [`${winDir}\\genoffice.cjs`, 'mcp'],
       env: { ELECTRON_RUN_AS_NODE: '1' },
     }
     expect(mcpLaunch({ status: 'missing', launcherDir: winDir })).toEqual(win)
     expect(mcpLaunch({ status: 'present', launcherDir: winDir })).toEqual(win)
     expect(mcpClaudeCommand(win)).toBe(
-      `claude mcp add -e ELECTRON_RUN_AS_NODE=1 --transport stdio genoffice -- "${win.command}" "${win.args[0]}" mcp`,
+      `claude mcp add -e ELECTRON_RUN_AS_NODE=1 --transport stdio ocaloffice -- "${win.command}" "${win.args[0]}" mcp`,
     )
-    expect(JSON.parse(mcpConfigJson(win))).toEqual({ mcpServers: { genoffice: win } })
+    expect(JSON.parse(mcpConfigJson(win))).toEqual({ mcpServers: { ocaloffice: win } })
     expect(
       mcpClaudeCommand({ command: '/Applications/Gen Office.app/cli/genoffice', args: ['mcp'] }),
     ).toBe(
-      'claude mcp add --transport stdio genoffice -- "/Applications/Gen Office.app/cli/genoffice" mcp',
+      'claude mcp add --transport stdio ocaloffice -- "/Applications/Gen Office.app/cli/genoffice" mcp',
     )
   })
 
@@ -279,7 +279,7 @@ describe('Settings → Integrations', () => {
       saveSkillZip: saveZip,
     })
     await click(buttonWithText('Install into another folder…'))
-    expect(host.textContent).toContain('Will write: /x/genoffice/SKILL.md')
+    expect(host.textContent).toContain('Will write: /x/ocaloffice/SKILL.md')
     await click(buttonWithText('Confirm'))
     expect(install).toHaveBeenCalledWith({ dir: '/x' })
 

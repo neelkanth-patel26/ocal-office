@@ -34,6 +34,8 @@
   --text-tertiary: #909499;
   --text-muted: #616870;
   --text-dim: #605e5c;
+  --ribbon-icon: #5b6472;
+  --ribbon-icon-hover: #2c3440;
   --hover: #f5f5f5;
   --pressed: #edebe9;
   --active-bg: #eaeaea;
@@ -114,6 +116,8 @@
   --text-tertiary: #a0a0a0;
   --text-muted: #949494;
   --text-dim: #a0a0a0;
+  --ribbon-icon: #a4aab4;
+  --ribbon-icon-hover: #e4e4e4;
   --hover: #333;
   --pressed: #3c3c3c;
   --active-bg: #454545;
@@ -175,6 +179,8 @@
     --text-tertiary: #a0a0a0;
     --text-muted: #949494;
     --text-dim: #a0a0a0;
+  --ribbon-icon: #a4aab4;
+  --ribbon-icon-hover: #e4e4e4;
     --hover: #333;
     --pressed: #3c3c3c;
     --active-bg: #454545;
@@ -219,4 +225,24 @@
 
     color-scheme: dark;
   }
+}
+
+/* Softer, balanced contrast for inactive monochrome ribbon icons across all editors */
+.ribbon-body .rb-big:not(.active):not(.ai-entry) .rb-big-icon,
+.ribbon-body .rb-btn:not(.active):not(.ai-entry),
+.ribbon-body .rb-icon,
+.ribbon-body .ribbon-tool:not(.active):not(.ai-entry) .tool-icon-row,
+.ribbon-body .ribbon-tool:not(.active):not(.ai-entry) svg,
+.ribbon .ribbon-tool:not(.active):not(.ai-entry) .tool-icon-row,
+.ribbon .ribbon-tool:not(.active):not(.ai-entry) svg {
+  color: var(--ribbon-icon);
+}
+
+.ribbon-body .rb-big:not(.active):not(.ai-entry):hover:not(:disabled) .rb-big-icon,
+.ribbon-body .rb-btn:not(.active):not(.ai-entry):hover:not(:disabled),
+.ribbon-body .ribbon-tool:not(.active):not(.ai-entry):hover:not(:disabled) .tool-icon-row,
+.ribbon-body .ribbon-tool:not(.active):not(.ai-entry):hover:not(:disabled) svg,
+.ribbon .ribbon-tool:not(.active):not(.ai-entry):hover:not(:disabled) .tool-icon-row,
+.ribbon .ribbon-tool:not(.active):not(.ai-entry):hover:not(:disabled) svg {
+  color: var(--ribbon-icon-hover);
 }

@@ -5,7 +5,7 @@ import { appBinaryForResources } from '../src/resources'
 describe('appBinaryForResources', () => {
   it('finds the app in a custom Windows install directory', () => {
     expect(appBinaryForResources(join('D:\\Apps\\GenOffice', 'resources'), 'win32')).toBe(
-      join('D:\\Apps\\GenOffice', 'GenOffice.exe'),
+      join('D:\\Apps\\GenOffice', 'Ocal Office.exe'),
     )
   })
 
@@ -13,7 +13,7 @@ describe('appBinaryForResources', () => {
     const localAppData = 'C:\\Users\\test\\AppData\\Local'
     const resources = join(localAppData, 'Programs', 'GenOffice', 'resources')
     expect(appBinaryForResources(resources, 'win32')).toBe(
-      join(localAppData, 'Programs', 'GenOffice', 'GenOffice.exe'),
+      join(localAppData, 'Programs', 'GenOffice', 'Ocal Office.exe'),
     )
   })
 

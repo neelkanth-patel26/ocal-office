@@ -672,6 +672,10 @@ const config = {
       from: '../../packages/cli/bin/genoffice.cmd',
       to: 'cli/genoffice.cmd',
     },
+    {
+      from: '../../packages/cli/bin/ocaloffice.cmd',
+      to: 'cli/ocaloffice.cmd',
+    },
     // the CLI's version (Settings → Integrations shows it) and the agent skill
     // the same pane installs into Claude Code / Codex / …; bytes identical to the repo file
     {

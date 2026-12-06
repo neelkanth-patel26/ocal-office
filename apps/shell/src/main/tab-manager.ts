@@ -470,8 +470,8 @@ export class TabManager {
     wc.reload()
   }
 
-  openMarkdownTab(openPath?: string): string {
-    const view = createMarkdownView(openPath)
+  openMarkdownTab(openPath?: string, opts?: { plainText?: boolean }): string {
+    const view = createMarkdownView(openPath, opts)
     const id = `t${this.nextId++}`
     this.shellWindow.contentView.addChildView(view)
     view.setVisible(false)
@@ -481,7 +481,11 @@ export class TabManager {
       lastActiveAt: Date.now(),
       kind: 'markdown',
       view,
-      title: openPath ? basename(openPath) : this.untitled('markdown', 'AI Markdown'),
+      title: openPath
+        ? basename(openPath)
+        : opts?.plainText
+          ? 'Untitled Text'
+          : this.untitled('markdown', 'AI Markdown'),
       filePath: openPath,
     })
     this.activateTab(id)

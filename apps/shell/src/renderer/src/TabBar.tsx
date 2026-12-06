@@ -139,6 +139,17 @@ function HtmlIcon() {
   )
 }
 
+function TextIcon() {
+  return (
+    <svg width="16" height="16" viewBox="0 0 240 240" fill="none" aria-hidden="true">
+      <rect width="240" height="240" rx="54" fill="#475569" />
+      <rect x="64" y="72" width="112" height="16" rx="8" fill="#FFFFFF" />
+      <rect x="64" y="112" width="112" height="16" rx="8" fill="#FFFFFF" />
+      <rect x="64" y="152" width="76" height="16" rx="8" fill="#FFFFFF" />
+    </svg>
+  )
+}
+
 const KIND_ICON: Record<TabSummary['kind'], ReactElement> = {
   home: <HomeIcon />,
   docs: <DocIcon />,
@@ -576,7 +587,16 @@ export function TabBar() {
             >
               {/* highlight plate behind the content — hover capsule / active white body */}
               <span className="tab-plate" aria-hidden="true" />
-              <span className="tab-icon">{KIND_ICON[tab.kind]}</span>
+              <span className="tab-icon">
+                {tab.kind === 'markdown' &&
+                (/\.(txt|log)$/i.test(tab.filePath ?? '') ||
+                  /\.(txt|log)$/i.test(tab.title) ||
+                  /^Untitled Text\b/i.test(tab.title)) ? (
+                  <TextIcon />
+                ) : (
+                  KIND_ICON[tab.kind]
+                )}
+              </span>
               {renaming?.id === tab.id ? (
                 <input
                   className="tab-rename-input"

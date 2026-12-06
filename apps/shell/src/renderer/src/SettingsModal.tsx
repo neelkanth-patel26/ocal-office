@@ -881,6 +881,10 @@ function AiModelPane({ t }: { t: TFunc }) {
                         rel="noreferrer"
                         className="set-link"
                         style={{ color: 'var(--accent)', fontWeight: 500, textDecoration: 'underline' }}
+                        onClick={(e) => {
+                          e.preventDefault()
+                          void window.aiOffice.openExternal?.(PROVIDER_KEY_URLS[provider])
+                        }}
                       >
                         Get official API key ↗
                       </a>

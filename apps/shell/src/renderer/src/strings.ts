@@ -3904,7 +3904,7 @@ export const strings = {
     intgCliTitle: '고급: 명령줄 ocaloffice',
     intgCliReady: 'ocaloffice {v} · 터미널에서 바로 사용 가능({path})',
     intgCliNotOnPath:
-      'ocaloffice {v} · 터미널 PATH에 없습니다. 어시스턴트는 ~/.ocaloffice/launcher로 찾을 수 있어 스킬은 정상 작동합니다. 직접 genoffice를 입력하려면 한 번만 실행:',
+      'ocaloffice {v} · 터미널 PATH에 없습니다. 어시스턴트는 ~/.ocaloffice/launcher로 찾을 수 있어 스킬은 정상 작동합니다. 직접 ocaloffice를 입력하려면 한 번만 실행:',
     intgCliLauncher: '런처 폴더',
     intgStateOutdated: '설치됨 {v}, {next}(으)로 업데이트 가능',
     intgStateModified: '설치됨 {v} (수정됨)',
@@ -5094,7 +5094,7 @@ export const strings = {
       'Der Assistent ruft Ocal Office selbst auf – über die Befehlszeile oder MCP; Sie müssen nie einen Befehl eintippen.',
     intgCliPartTitle: 'CLI · Kommandozeile + Skill',
     intgCliPartDesc:
-      'Für Assistenten, die Terminalbefehle ausführen können (Claude Code, Codex, Cursor u. a.). Nach der Installation des Skills ruft der Assistent die genoffice-Kommandozeile selbst auf, um Dateien zu erstellen, zu konvertieren, zu lesen und zu bearbeiten; Sie tippen nie einen Befehl.',
+      'Für Assistenten, die Terminalbefehle ausführen können (Claude Code, Codex, Cursor u. a.). Nach der Installation des Skills ruft der Assistent die ocaloffice-Kommandozeile selbst auf, um Dateien zu erstellen, zu konvertieren, zu lesen und zu bearbeiten; Sie tippen nie einen Befehl.',
     intgMcpPartTitle: 'MCP',
     intgMcpPartDesc:
       'MCP ist das gemeinsame Protokoll, über das KI-Assistenten externe Werkzeuge aufrufen. Nutzen Sie es, wenn der Assistent keine Befehle ausführen kann (z. B. Claude Desktop) oder wenn er das Ocal Office-Fenster direkt steuern soll. Wählen Sie einen der beiden Wege unten.',
@@ -11009,7 +11009,7 @@ export const strings = {
       'De assistent roept Ocal Office zelf aan, via de opdrachtregel of MCP; u hoeft nooit een opdracht te typen.',
     intgCliPartTitle: 'CLI · opdrachtregel + skill',
     intgCliPartDesc:
-      'Voor assistenten die terminalopdrachten kunnen uitvoeren (Claude Code, Codex, Cursor en andere). Na installatie van de skill roept de assistent zelf de genoffice-opdrachtregel aan om bestanden te maken, converteren, lezen en bewerken; je typt nooit een opdracht.',
+      'Voor assistenten die terminalopdrachten kunnen uitvoeren (Claude Code, Codex, Cursor en andere). Na installatie van de skill roept de assistent zelf de ocaloffice-opdrachtregel aan om bestanden te maken, converteren, lezen en bewerken; je typt nooit een opdracht.',
     intgMcpPartTitle: 'MCP',
     intgMcpPartDesc:
       'MCP is het gemeenschappelijke protocol waarmee AI-assistenten externe tools aanroepen. Gebruik het als je assistent geen opdrachten kan uitvoeren (bijvoorbeeld Claude Desktop) of als je wilt dat hij het Ocal Office-venster rechtstreeks bestuurt. Kies een van de twee manieren hieronder.',
@@ -11027,7 +11027,7 @@ export const strings = {
       'Voeg dit toe aan de MCP-serverinstellingen (een JSON-bestand, of "MCP-server toevoegen" in de instellingen):',
     intgMcpNote:
       'De skill en MCP kunnen naast elkaar bestaan; de assistent kiest er een. Ze doen precies hetzelfde.',
-    intgCliTitle: 'Geavanceerd: genoffice-opdrachtregel',
+    intgCliTitle: 'Geavanceerd: ocaloffice-opdrachtregel',
     intgCliReady: 'ocaloffice {v} · klaar in uw terminal ({path})',
     intgCliNotOnPath:
       'ocaloffice {v} · staat niet in het PATH van uw terminal. Assistenten vinden het toch via ~/.ocaloffice/launcher, dus de skill werkt. Om zelf ocaloffice te typen, voert u dit één keer uit:',

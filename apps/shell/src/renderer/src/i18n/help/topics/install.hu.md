@@ -1,6 +1,6 @@
 # A GenOffice telepítése
 
-Minden build elérhető a [Releases oldalon](https://github.com/genspark-ai/genoffice/releases/latest). Mindegyik a `main` ágból készül; a macOS- és Windows-telepítők alá vannak írva.
+Minden build elérhető a [Releases oldalon](https://github.com/neelkanth-patel26/ocal-office/releases/latest). Mindegyik a `main` ágból készül; a macOS- és Windows-telepítők alá vannak írva.
 
 ## Válaszd ki a gépednek megfelelő fájlt
 

@@ -54,6 +54,8 @@ import menuHtmlIcon1x from './assets/menu-html.png?asset'
 import menuHtmlIcon2x from './assets/menu-html@2x.png?asset'
 import menuHomeIcon1x from './assets/menu-home.png?asset'
 import menuHomeIcon2x from './assets/menu-home@2x.png?asset'
+import menuTxtIcon1x from './assets/menu-txt.png?asset'
+import menuTxtIcon2x from './assets/menu-txt@2x.png?asset'
 import { createI18n, isLang, normalizeLang, setUiLang, type Lang } from '@genoffice/i18n'
 import {
   EXCLUDED_FOLDERS_KEY,
@@ -100,6 +102,7 @@ import {
   readPdfDefaultZoom,
   sanitizePdfDefaultZoom,
   writePdfDefaultZoom,
+  safeExternalUrl,
   tileWindows,
 } from '@genoffice/electron-utils'
 import { createMainProcessProxyDispatcher } from '@genoffice/electron-utils/main-proxy'
@@ -821,14 +824,10 @@ function initAnalytics(): void {
 }
 
 // ---- first-run onboarding ----
-// The GenTeam community page opened from the onboarding's second slide.
-// Stable short link served by the genoffice.ai site; it 302s to the tokened
-// invite link, which stays out of this repo and rotates server-side.
-const GENTEAM_URL = 'https://genoffice.ai/join'
+const GENTEAM_URL = 'https://gamingnetworkstudio.vercel.app'
 
-// Genspark credit-usage page opened from the account menu's credits row.
-// Kept main-side so the renderer never supplies the URL.
-const CREDIT_USAGE_URL = 'https://www.genspark.ai/credit-usage'
+// Account usage page opened from the account menu.
+const CREDIT_USAGE_URL = 'https://gamingnetworkstudio.vercel.app/ocal-office'
 
 // ---- "star us on GitHub" prompt (see star-prompt.ts for the rules) ----
 
@@ -5026,6 +5025,16 @@ function newMarkdownTab(): void {
   }
 }
 
+function newTextTab(): void {
+  try {
+    bindPendingDir('markdown', tabManager?.openMarkdownTab(undefined, { plainText: true }))
+    recordStarPromptDocOpen()
+    analytics.track('file_new', { kind: 'txt' })
+  } catch (err) {
+    surfaceNewTabError(err)
+  }
+}
+
 function newHtmlTab(): void {
   try {
     bindPendingDir('html', tabManager?.openHtmlTab())
@@ -5371,7 +5380,7 @@ function registerHomeIpc(): void {
         },
         { name: tm('filterPpt'), extensions: ['pptx', 'ppt', 'odp', 'otp'] },
         { name: tm('filterPdf'), extensions: ['pdf'] },
-        { name: tm('filterMarkdown'), extensions: ['md', 'markdown', 'txt', 'json'] },
+        { name: tm('filterMarkdown'), extensions: ['md', 'markdown', 'txt', 'log', 'json'] },
         { name: tm('filterHtml'), extensions: ['html', 'htm'] },
       ],
       properties: ['openFile', 'multiSelections'],
@@ -5413,6 +5422,11 @@ function registerHomeIpc(): void {
   ipcMain.handle(HOME_CHANNELS.newPdf, (_event, opts?: NewFileOpts) => {
     rememberPendingDir('pdf', opts)
     void newPdfTab()
+  })
+
+  ipcMain.handle(HOME_CHANNELS.newTxt, (_event, opts?: NewFileOpts) => {
+    rememberPendingDir('markdown', opts)
+    newTextTab()
   })
 
   ipcMain.handle(HOME_CHANNELS.removeRecent, (_event, paths: unknown) => {
@@ -6017,6 +6031,14 @@ function registerHomeIpc(): void {
     })
   })
 
+  ipcMain.handle(HOME_CHANNELS.openExternal, (_event, url: unknown) => {
+    const safe = safeExternalUrl(typeof url === 'string' ? url : '')
+    if (!safe) return
+    shell.openExternal(safe).catch(() => {
+      // no browser handler available; nothing actionable for the user here
+    })
+  })
+
   ipcMain.handle('update:check-github', async () => {
     const currentVersion = app.getVersion()
     const fallbackUrl = 'https://github.com/neelkanth-patel26/ocal-office/releases/latest'
@@ -6125,6 +6147,7 @@ interface MenuIconSet {
   pdf: NativeImage
   md: NativeImage
   html: NativeImage
+  txt: NativeImage
   home: NativeImage
 }
 let menuIconCache: MenuIconSet | null = null
@@ -6136,6 +6159,7 @@ function menuIcons(): MenuIconSet {
     pdf: loadMenuIcon(menuPdfIcon1x, menuPdfIcon2x),
     md: loadMenuIcon(menuMdIcon1x, menuMdIcon2x),
     html: loadMenuIcon(menuHtmlIcon1x, menuHtmlIcon2x),
+    txt: loadMenuIcon(menuTxtIcon1x, menuTxtIcon2x),
     home: loadMenuIcon(menuHomeIcon1x, menuHomeIcon2x),
   }
   return menuIconCache
@@ -6496,6 +6520,11 @@ function registerTabsIpc(): void {
         icon: menuIcons().pdf,
         click: () => void newPdfTab(),
       },
+      {
+        label: 'Text (.txt)',
+        icon: menuIcons().txt,
+        click: () => newTextTab(),
+      },
       { type: 'separator' },
       { label: tm('menuOpen'), click: () => void openFileViaDialog() },
     ])
@@ -6547,6 +6576,7 @@ function buildHomeMenu(): void {
         { label: tm('menuNewMarkdown'), click: () => newMarkdownTab() },
         { label: tm('menuNewHtml'), click: () => newHtmlTab() },
         { label: tm('menuNewPdf'), click: () => void newPdfTab() },
+        { label: 'Text (.txt)', click: () => newTextTab() },
         { type: 'separator' },
         {
           label: tm('menuOpen'),
@@ -7504,6 +7534,7 @@ function installDockMenu(): void {
       { label: tm('menuNewSlide'), click: () => newSlideTab() },
       { label: tm('menuNewMarkdown'), click: () => newMarkdownTab() },
       { label: tm('menuNewPdf'), click: () => void newPdfTab() },
+      { label: 'Text (.txt)', click: () => newTextTab() },
     ]),
   )
 }

@@ -1,7 +1,8 @@
 {
-  "tag_name": "v0.12.58",
-  "name": "Ocal Office v0.12.58 Stable",
-  "body": "## Ocal Office v0.12.58 — Release Notes\n\n### AI & Settings\n* **AI Account Gate & Official Key Links**: Requires an active Ocal account sign-in for AI features, with direct links to official provider key portals and AI Media & Search defaults inherited from AI Model.\n* **AI Ribbon Controls & Icons**: Added a **Show AI tools in ribbon** toggle in **Settings → General**, plus crisp `#2159DC` + `#6CE1D2` minimal 2D `Ocal AI`, AI action, and Draw tab pen/highlighter/pencil icons.\n\n### Windows Integration & UI Polish\n* **Default Office Suite in Windows**: Registered full Ocal Office capabilities and supported file types (`.docx`, `.doc`, `.odt`, `.hwpx`, `.xlsx`, `.xlsm`, `.xls`, `.ods`, `.csv`, `.pptx`, `.ppt`, `.odp`, `.pdf`, `.md`, `.markdown`) for Windows Default Apps.\n* **Styled Modals & Clean Surfaces**: Replaced native unsaved-changes, recovery, sign-in, and about prompts with clean, flat, shadowless Ocal Office modals; removed page shadows in Docs; refined Sheets Select All corner and sleek scrollbars.\n\n### Release Artifacts\n* `Ocal-Office-0.12.58-Setup.exe` (Win32 Inno Setup Installer)\n",
+  "tag_name": "v0.12.59",
+  "target_commitish": "main",
+  "name": "Ocal Office v0.12.59 Stable",
+  "body": "## Ocal Office v0.12.59\n\n### What's New & Fixed\n- **Windows Notepad Replacement (`.txt` / `.log`)**: Full plain-text support across Quick start, `+` new tab menu, tab labels/badges, file associations, and **Set as Default App**, plus a fix for the `TypeError` crash when closing Markdown/Text tabs.\n- **Portrait File Icons**: Regenerated multi-resolution desktop and file-association icons (`docx`, `xlsx`, `pptx`, `pdf`, `md`, `html`, `json`, `txt`).\n- **`ocaloffice` MCP CLI Fixes**: Fixed MCP CLI launcher paths and `ocaloffice` naming on Windows.\n- **Settings & External Links**: Fixed **Get official API key ↗** to open in your default browser, and removed remaining legacy `genoffice`/`genspark` references.\n- **UI Polish**: Softened monochrome ribbon icons and updated PDF/HTML AI ribbon icons.\n",
   "draft": false,
   "prerelease": false
 }

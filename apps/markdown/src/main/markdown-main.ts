@@ -713,15 +713,19 @@ async function resolveSaveTarget(
   // AI auto-naming: silent first save of an untitled document
   if (mode === 'save' && !current && suggestedName) {
     const base = fileNameStem(suggestedName)
+    const defaultExt = plainTextWcIds.has(e.sender.id) ? '.txt' : '.md'
     if (base) {
       const dir = configuredDefaultSaveDir(app)
-      let target = join(dir, `${base}.md`)
-      for (let n = 1; existsSync(target); n++) target = join(dir, `${base}-${n}.md`)
+      let target = join(dir, `${base}${defaultExt}`)
+      for (let n = 1; existsSync(target); n++) target = join(dir, `${base}-${n}${defaultExt}`)
       return target
     }
   }
   const win =
     BrowserWindow.fromWebContents(e.sender) ?? BrowserWindow.getFocusedWindow() ?? undefined
+  const isPlainText =
+    plainTextWcIds.has(e.sender.id) || (current ? /\.(txt|log)$/i.test(current) : false)
+  const fallbackExt = isPlainText ? '.txt' : '.md'
   // A name proposed by the model (or the document's first heading) prefills the
   // dialog rather than replacing it: the reader still chooses the location, and
   // cancelling still cancels. Without one, the dialog opens on the file's own
@@ -732,15 +736,18 @@ async function resolveSaveTarget(
       // rewrite an opened .markdown (or .txt) file as a different format
       join(
         current ? dirname(current) : configuredDefaultSaveDir(app),
-        `${proposed}${current ? extname(current) : '.md'}`,
+        `${proposed}${current ? extname(current) : fallbackExt}`,
       )
     : current
       ? join(dirname(current), basename(current))
-      : join(configuredDefaultSaveDir(app), `${tm('untitledFile')}.md`)
+      : join(configuredDefaultSaveDir(app), `${tm('untitledFile')}${fallbackExt}`)
+  const exts = isPlainText
+    ? ['txt', 'log', 'md', 'markdown', 'json']
+    : ['md', 'markdown', 'txt', 'log', 'json']
   const picked = await showSaveDialogWithMemory(dialog, win, {
     title: tm('dlgSaveTitle'),
     defaultPath,
-    filters: [{ name: tm('filterMarkdown'), extensions: ['md', 'markdown', 'txt', 'json'] }],
+    filters: [{ name: tm('filterMarkdown'), extensions: exts }],
   })
   if (picked.canceled || !picked.filePath) return 'canceled'
   return picked.filePath
@@ -1468,7 +1475,12 @@ export async function exportMarkdownPdfHeadless(
   }
 }
 
-export function createMarkdownView(openPath?: string | null): WebContentsView {
+const plainTextWcIds = new Set<number>()
+
+export function createMarkdownView(
+  openPath?: string | null,
+  opts?: { plainText?: boolean },
+): WebContentsView {
   registerMarkdownIpc()
   const view = new WebContentsView({
     webPreferences: {
@@ -1478,6 +1490,11 @@ export function createMarkdownView(openPath?: string | null): WebContentsView {
       sandbox: true,
     },
   })
+  if (opts?.plainText || (openPath && /\.(txt|log)$/i.test(openPath))) {
+    const wcId = view.webContents.id
+    plainTextWcIds.add(wcId)
+    view.webContents.once('destroyed', () => plainTextWcIds.delete(wcId))
+  }
   grantAndTrack(view.webContents, openPath)
   void view.webContents.loadURL(rendererUrl(runtime.rendererUrl, 'markdown'))
   return view

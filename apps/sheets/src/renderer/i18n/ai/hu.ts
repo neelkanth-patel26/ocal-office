@@ -5,8 +5,8 @@ export const hu = {
   aiEmptyBuildTitle: 'Hagyd, hogy az AI elkészítse a munkafüzetet',
   aiEmptyBuildBody:
     'Írd le a szükséges táblázatot, adatot vagy diagramot — az AI a helyén hozza létre.',
-  aiGskLoginBtn: 'Bejelentkezés a Gensparkba',
-  aiGskLoginOk: 'Bejelentkezve a Gensparkba',
+  aiGskLoginBtn: 'Bejelentkezés a Ocal AIba',
+  aiGskLoginOk: 'Bejelentkezve a Ocal AIba',
   aiUndelivered: 'Nem sikerült elküldeni',
   aiRetry: 'Újra',
   aiOpenAssistant: 'AI-asszisztens megnyitása',
@@ -51,13 +51,13 @@ export const hu = {
   aiFileTooltip:
     'SHA-256: {sha}\nMentéskor csak a szerkesztett bejegyzések íródnak felül; minden más megmarad.',
   aiFileMeta: '{sheets} munkalap · {entries} bejegyzés',
-  aiGensparkAccount: 'Genspark-fiók',
+  aiGensparkAccount: 'Ocal AI-fiók',
   aiAccountChecking: 'Ellenőrzés…',
   aiLoggedIn: 'Bejelentkezve',
   aiLoggedInAs: 'Bejelentkezve: {email}',
-  aiNotLoggedIn: 'Nem vagy bejelentkezve (az AI-funkciókhoz Genspark-fiók szükséges)',
+  aiNotLoggedIn: 'Nem vagy bejelentkezve (az AI-funkciókhoz Ocal AI-fiók szükséges)',
   aiWaitingBrowserLogin: 'Várakozás a böngészős bejelentkezésre…',
-  aiLoginGenspark: 'Bejelentkezés a Gensparkba',
+  aiLoginGenspark: 'Bejelentkezés a Ocal AIba',
   aiModel: 'Modell',
   aiCancel: 'Mégse',
   aiSave: 'Mentés',
@@ -70,7 +70,7 @@ export const hu = {
   aiNetworkError:
     'Hálózati probléma: nem sikerült elérni az AI-szolgáltatást. Ellenőrizd a kapcsolatot, és próbáld újra',
   aiCreditsExhausted:
-    'Elfogytak a Genspark-kreditjeid. Töltsd fel az egyenlegedet a genspark.ai/pricing oldalon, majd próbáld újra',
+    'Elfogytak a Ocal AI-kreditjeid. Töltsd fel az egyenlegedet a your provider account oldalon, majd próbáld újra',
   aiToolWorkbookContext: 'Munkafüzet-információk beolvasása',
   aiToolReadRange: 'Tartomány beolvasása',
   aiToolReadRangeOf: 'Tartomány beolvasása: {range}',

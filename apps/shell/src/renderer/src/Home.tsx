@@ -2248,6 +2248,12 @@ export function Home() {
       sub: '.pdf',
       action: () => window.aiOffice.newPdf(newFileOpts),
     },
+    {
+      ext: 'txt',
+      title: 'Text',
+      sub: '.txt',
+      action: () => window.aiOffice.newTxt(newFileOpts),
+    },
   ]
 
   function renderQuickCards(includeBrowse = true) {

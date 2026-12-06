@@ -12,7 +12,7 @@ import { tempDir } from './helpers'
 
 const WIN_DIR = 'C:\\Users\\Jane Doe\\AppData\\Local\\Programs\\GenOffice\\resources\\cli'
 const WIN_APP: McpLaunch = {
-  command: `${WIN_DIR}\\..\\..\\GenOffice.exe`,
+  command: `${WIN_DIR}\\..\\..\\Ocal Office.exe`,
   args: [`${WIN_DIR}\\genoffice.cjs`, 'mcp'],
   env: { ELECTRON_RUN_AS_NODE: '1' },
 }
@@ -30,7 +30,7 @@ describe('mcp launch entry', () => {
   it('uses the absolute launcher while the linked dir is still off the PATH (genoffice#1019)', () => {
     const launcherDir = '/Applications/GenOffice.app/Contents/Resources/cli'
     expect(mcpLaunch({ status: 'present', launcherDir })).toEqual({
-      command: 'genoffice',
+      command: 'ocaloffice',
       args: ['mcp'],
     })
     expect(
@@ -39,11 +39,11 @@ describe('mcp launch entry', () => {
         launcherDir,
         pathHint: 'export PATH="$HOME/.local/bin:$PATH"',
       }),
-    ).toEqual({ command: `${launcherDir}/genoffice`, args: ['mcp'] })
+    ).toEqual({ command: `${launcherDir}/ocaloffice`, args: ['mcp'] })
   })
 
   it('runs the packaged Windows app as Node on the bundle, exactly as the app snippet does', () => {
-    const exists = (p: string) => p === `${WIN_DIR}\\..\\..\\GenOffice.exe`
+    const exists = (p: string) => p === `${WIN_DIR}\\..\\..\\Ocal Office.exe`
     const fromCli = mcpLaunchFromLauncher(`${WIN_DIR}\\genoffice.cmd`, { exists })
     expect(fromCli).toEqual(WIN_APP)
     expect(fromCli).toEqual(mcpLaunch({ status: 'missing', launcherDir: WIN_DIR }))
@@ -82,23 +82,23 @@ describe('mcp launch entry', () => {
       mkdirSync(join(home, d))
     const cursor = join(home, '.cursor', 'mcp.json')
     writeMcpEntry('cursor', cursor, WIN_APP)
-    expect(JSON.parse(readFileSync(cursor, 'utf-8')).mcpServers.genoffice).toEqual({
+    expect(JSON.parse(readFileSync(cursor, 'utf-8')).mcpServers.ocaloffice).toEqual({
       type: 'stdio',
       ...WIN_APP,
     })
     const gemini = join(home, '.gemini', 'settings.json')
     writeMcpEntry('gemini', gemini, WIN_APP)
-    expect(JSON.parse(readFileSync(gemini, 'utf-8')).mcpServers.genoffice).toEqual(WIN_APP)
+    expect(JSON.parse(readFileSync(gemini, 'utf-8')).mcpServers.ocaloffice).toEqual(WIN_APP)
     const copilot = join(home, '.copilot', 'mcp-config.json')
     writeMcpEntry('copilot', copilot, WIN_APP)
-    expect(JSON.parse(readFileSync(copilot, 'utf-8')).mcpServers.genoffice).toEqual({
+    expect(JSON.parse(readFileSync(copilot, 'utf-8')).mcpServers.ocaloffice).toEqual({
       type: 'local',
       ...WIN_APP,
       tools: ['*'],
     })
     const opencode = join(home, 'opencode', 'opencode.json')
     writeMcpEntry('opencode', opencode, WIN_APP)
-    expect(JSON.parse(readFileSync(opencode, 'utf-8')).mcp.genoffice).toEqual({
+    expect(JSON.parse(readFileSync(opencode, 'utf-8')).mcp.ocaloffice).toEqual({
       type: 'local',
       command: [WIN_APP.command, ...WIN_APP.args],
       enabled: true,
@@ -109,8 +109,8 @@ describe('mcp launch entry', () => {
     writeMcpEntry('codex', codex, WIN_APP)
     expect(readFileSync(codex, 'utf-8')).toBe(
       '[mcp_servers.other]\ncommand = "npx"\n\n' +
-        `[mcp_servers.genoffice]\ncommand = ${JSON.stringify(WIN_APP.command)}\nargs = ${JSON.stringify(WIN_APP.args)}\n\n` +
-        '[mcp_servers.genoffice.env]\nELECTRON_RUN_AS_NODE = "1"\n',
+        `[mcp_servers.ocaloffice]\ncommand = ${JSON.stringify(WIN_APP.command)}\nargs = ${JSON.stringify(WIN_APP.args)}\n\n` +
+        '[mcp_servers.ocaloffice.env]\nELECTRON_RUN_AS_NODE = "1"\n',
     )
     for (const [id, file] of [
       ['cursor', cursor],
@@ -125,7 +125,7 @@ describe('mcp launch entry', () => {
         id,
       ).toBe('stale')
     }
-    expect(mcpSnippet('codex', WIN_APP)).toContain('[mcp_servers.genoffice.env]')
+    expect(mcpSnippet('codex', WIN_APP)).toContain('[mcp_servers.ocaloffice.env]')
   })
 
   it('recognises an entry that asks for compact schemas as registered, not stale', () => {
@@ -135,7 +135,7 @@ describe('mcp launch entry', () => {
       ELECTRON_RUN_AS_NODE: '1',
       GENOFFICE_MCP_COMPACT_SCHEMAS: '1',
     })
-    const exists = (p: string) => p === `${WIN_DIR}\\..\\..\\GenOffice.exe`
+    const exists = (p: string) => p === `${WIN_DIR}\\..\\..\\Ocal Office.exe`
     expect(
       mcpLaunch({ status: 'present', launcherDir: WIN_DIR }, { compactSchemas: true }),
     ).toEqual(compact)
@@ -186,7 +186,7 @@ describe('mcp launch entry', () => {
   it('treats the app snippet entry (GenOffice.exe on genoffice.cjs) as ours, not occupied', () => {
     const home = tempDir()
     const file = join(home, 'mcp.json')
-    writeFileSync(file, JSON.stringify({ mcpServers: { genoffice: WIN_APP } }))
+    writeFileSync(file, JSON.stringify({ mcpServers: { ocaloffice: WIN_APP } }))
     const posix = { command: '/opt/GenOffice/resources/cli/genoffice', args: ['mcp'] }
     expect(readMcpEntry('cursor', file, posix)).toEqual({
       status: 'stale',
@@ -195,14 +195,14 @@ describe('mcp launch entry', () => {
     writeFileSync(
       file,
       JSON.stringify({
-        mcpServers: { genoffice: { command: 'node', args: ['/src/dist/genoffice.cjs', 'mcp'] } },
+        mcpServers: { ocaloffice: { command: 'node', args: ['/src/dist/genoffice.cjs', 'mcp'] } },
       }),
     )
     expect(readMcpEntry('cursor', file, posix).status).toBe('stale')
     const toml = join(home, 'config.toml')
     writeFileSync(
       toml,
-      `[mcp_servers.genoffice]\ncommand = ${JSON.stringify(WIN_APP.command)}\nargs = ${JSON.stringify(WIN_APP.args)}\n[mcp_servers.genoffice.env]\nELECTRON_RUN_AS_NODE = "1"\n`,
+      `[mcp_servers.ocaloffice]\ncommand = ${JSON.stringify(WIN_APP.command)}\nargs = ${JSON.stringify(WIN_APP.args)}\n[mcp_servers.ocaloffice.env]\nELECTRON_RUN_AS_NODE = "1"\n`,
     )
     expect(readMcpEntry('codex', toml, posix).status).toBe('stale')
     expect(readMcpEntry('codex', toml, WIN_APP).status).toBe('registered')

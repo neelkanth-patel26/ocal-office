@@ -11,7 +11,7 @@ import { withCompactSchemas, type McpLaunch } from './mcp-launch'
  * never replaced unless forced. Paths and shapes follow each agent's docs.
  */
 
-export const MCP_SERVER_NAME = 'genoffice'
+export const MCP_SERVER_NAME = 'ocaloffice'
 
 export type McpEntryStatus =
   /** no genoffice entry in the file */
@@ -350,7 +350,7 @@ function cordisBlockInfo(block: string[]): { id: string | null; serverName: stri
 
 function isGenofficeCordisBlock(block: string[]): boolean {
   const { id, serverName } = cordisBlockInfo(block)
-  return id === 'mcp-genoffice' || serverName === MCP_SERVER_NAME
+  return id === 'mcp-ocaloffice' || id === 'mcp-genoffice' || serverName === MCP_SERVER_NAME || serverName === 'genoffice'
 }
 
 /** The line range of the block this app owns, or null when there is none. */
@@ -408,10 +408,10 @@ function cordisEntryLines(launch: McpLaunch): string[] {
   const env = Object.entries(launch.env ?? {})
   return [
     '- insert:',
-    '  - id: mcp-genoffice',
+    '  - id: mcp-ocaloffice',
     "    name: '@deepseek-ai/dsh-mcp-client'",
     '    config:',
-    '      serverName: genoffice',
+    '      serverName: ocaloffice',
     '      transport: stdio',
     `      command: ${command}`,
     `      args: [${args}]`,
@@ -454,7 +454,14 @@ function cordisRemove(text: string): string {
   return [...lines.slice(0, own[0]), ...lines.slice(own[1])].join('\n')
 }
 
-const LAUNCHER_NAMES = new Set(['genoffice', 'genoffice.cmd', 'genoffice.exe'])
+const LAUNCHER_NAMES = new Set([
+  'genoffice',
+  'genoffice.cmd',
+  'genoffice.exe',
+  'ocaloffice',
+  'ocaloffice.cmd',
+  'ocal office.exe',
+])
 
 /**
  * Any genoffice launcher, whatever install it came from (an older app path is
@@ -516,7 +523,7 @@ function isRecord(v: unknown): v is Record<string, unknown> {
 }
 
 const TOML_HEADER =
-  /^\s*\[\s*mcp_servers\s*\.\s*(?:"genoffice"|'genoffice'|genoffice)\s*(\.[^\]]*)?\]/
+  /^\s*\[\s*mcp_servers\s*\.\s*(?:"ocaloffice"|'ocaloffice'|ocaloffice|"genoffice"|'genoffice'|genoffice)\s*(\.[^\]]*)?\]/
 
 /** `env` becomes the `[mcp_servers.genoffice.env]` sub-table Codex reads its `env` map from. */
 function tomlTable(launch: McpLaunch): string {

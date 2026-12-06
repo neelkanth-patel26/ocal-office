@@ -128,6 +128,8 @@ function installedAppBinaries(
     case 'win32':
       return [
         ...(shipped ? [shipped] : []),
+        env.LOCALAPPDATA ? join(env.LOCALAPPDATA, 'Programs', 'Ocal Office', 'Ocal Office.exe') : '',
+        env.ProgramFiles ? join(env.ProgramFiles, 'Ocal Office', 'Ocal Office.exe') : '',
         env.LOCALAPPDATA ? join(env.LOCALAPPDATA, 'Programs', 'GenOffice', 'GenOffice.exe') : '',
         env.ProgramFiles ? join(env.ProgramFiles, 'GenOffice', 'GenOffice.exe') : '',
       ].filter(Boolean)
@@ -139,7 +141,7 @@ function installedAppBinaries(
 export function appBinaryForResources(resources: string, platform: NodeJS.Platform): string {
   const install = dirname(resources)
   if (platform === 'darwin') return join(install, 'MacOS', 'GenOffice')
-  if (platform === 'win32') return join(install, 'GenOffice.exe')
+  if (platform === 'win32') return join(install, 'Ocal Office.exe')
   return join(install, 'genoffice')
 }
 

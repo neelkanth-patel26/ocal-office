@@ -18,9 +18,9 @@ describe('the dsh Cordis patch shape', () => {
   it('the snippet shows the insert block DSH reads', () => {
     const snippet = mcpSnippet('dsh', LAUNCH)
     expect(snippet).toContain('- insert:')
-    expect(snippet).toContain('id: mcp-genoffice')
+    expect(snippet).toContain('id: mcp-ocaloffice')
     expect(snippet).toContain("name: '@deepseek-ai/dsh-mcp-client'")
-    expect(snippet).toContain('serverName: genoffice')
+    expect(snippet).toContain('serverName: ocaloffice')
     expect(snippet).toContain(`command: ${LAUNCH.command}`)
     expect(snippet).toContain("args: ['mcp']")
     expect(snippet).toContain('transport: stdio')
@@ -43,12 +43,12 @@ describe('the dsh Cordis patch shape', () => {
     )
     writeMcpEntry('dsh', file, LAUNCH)
     const text = readFileSync(file, 'utf-8')
-    expect(text).toContain('mcp-genoffice')
+    expect(text).toContain('mcp-ocaloffice')
     expect(text).toContain('mcp-other') // the other server stays
     expect(readMcpEntry('dsh', file, LAUNCH).status).toBe('registered')
     expect(removeMcpEntry('dsh', file)).toBe(true)
     const after = readFileSync(file, 'utf-8')
-    expect(after).not.toContain('mcp-genoffice')
+    expect(after).not.toContain('mcp-ocaloffice')
     expect(after).toContain('mcp-other') // the other server survives the remove
     expect(readMcpEntry('dsh', file, LAUNCH).status).toBe('absent')
     expect(removeMcpEntry('dsh', file)).toBe(false)
@@ -148,7 +148,7 @@ describe('the dsh Cordis patch shape', () => {
     writeMcpEntry('dsh', file, LAUNCH)
     const written = readFileSync(file, 'utf-8')
     expect(written.startsWith(original)).toBe(true)
-    expect(written).toContain('mcp-genoffice')
+    expect(written).toContain('mcp-ocaloffice')
     removeMcpEntry('dsh', file)
     expect(readFileSync(file, 'utf-8')).toBe(original)
   })
@@ -167,12 +167,12 @@ describe('the dsh Cordis patch shape', () => {
     writeMcpEntry('dsh', file, LAUNCH)
     writeMcpEntry('dsh', file, LAUNCH) // idempotent rewrite
     const text = readFileSync(file, 'utf-8')
-    expect(text.match(/mcp-genoffice/g)?.length).toBe(1)
+    expect(text.match(/mcp-ocaloffice/g)?.length).toBe(1)
   })
 })
 
 describe('MCP_SERVER_NAME consistency', () => {
-  it('the server name is genoffice across the shapes', () => {
-    expect(MCP_SERVER_NAME).toBe('genoffice')
+  it('the server name is ocaloffice across the shapes', () => {
+    expect(MCP_SERVER_NAME).toBe('ocaloffice')
   })
 })

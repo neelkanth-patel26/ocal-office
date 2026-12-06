@@ -1,12 +1,12 @@
 ; ============================================================
 ;  Ocal Office - Inno Setup 6 Installer
-;  Version  : 0.12.58
+;  Version  : 0.12.59
 ;  Builder  : Gaming Network Studio
 ;  Compiler : Inno Setup 6
 ; ============================================================
 
 #define MyAppName "Ocal Office"
-#define MyAppVersion "0.12.58"
+#define MyAppVersion "0.12.59"
 #define MyAppPublisher "Gaming Network Studio"
 #define MyAppURL "https://github.com/neelkanth-patel26/ocal-office"
 #define MyAppExeName "Ocal Office.exe"
@@ -87,6 +87,9 @@ Source: "apps\shell\build\docx.ico"; DestDir: "{app}"; Flags: ignoreversion; Com
 Source: "apps\shell\build\xlsx.ico"; DestDir: "{app}"; Flags: ignoreversion; Components: fileassoc
 Source: "apps\shell\build\pptx.ico"; DestDir: "{app}"; Flags: ignoreversion; Components: fileassoc
 Source: "apps\shell\build\md.ico";   DestDir: "{app}"; Flags: ignoreversion; Components: fileassoc
+Source: "apps\shell\build\txt.ico";  DestDir: "{app}"; Flags: ignoreversion; Components: fileassoc
+Source: "apps\shell\build\json.ico"; DestDir: "{app}"; Flags: ignoreversion; Components: fileassoc
+Source: "apps\shell\build\html.ico"; DestDir: "{app}"; Flags: ignoreversion; Components: fileassoc
 Source: "apps\shell\build\pdf.ico";  DestDir: "{app}"; Flags: ignoreversion; Components: pdfviewer
 Source: "apps\shell\build\installer_logo.bmp"; DestDir: "{app}"; Flags: ignoreversion uninsneveruninstall
 Source: "apps\shell\build\installer_logo.bmp"; Flags: dontcopy
@@ -144,6 +147,31 @@ Root: HKA; Subkey: "Software\Classes\OcalOffice.MD\DefaultIcon";            Valu
 Root: HKA; Subkey: "Software\Classes\OcalOffice.MD\shell\open";             ValueType: string; ValueName: "FriendlyAppName"; ValueData: "Ocal Office"; Flags: uninsdeletekey; Components: fileassoc; Tasks: fileassoc
 Root: HKA; Subkey: "Software\Classes\OcalOffice.MD\shell\open\command";     ValueType: string; ValueName: ""; ValueData: """{app}\{#MyAppExeName}"" ""%1"""; Flags: uninsdeletekey; Components: fileassoc; Tasks: fileassoc
 
+; Text / Log File Association (Windows Notepad replacement)
+Root: HKA; Subkey: "Software\Classes\.txt";                                 ValueType: string; ValueName: ""; ValueData: "OcalOffice.TXT"; Flags: uninsdeletevalue; Components: fileassoc; Tasks: fileassoc
+Root: HKA; Subkey: "Software\Classes\.log";                                 ValueType: string; ValueName: ""; ValueData: "OcalOffice.TXT"; Flags: uninsdeletevalue; Components: fileassoc; Tasks: fileassoc
+Root: HKA; Subkey: "Software\Classes\OcalOffice.TXT";                       ValueType: string; ValueName: ""; ValueData: "Ocal Text Document"; Flags: uninsdeletekey; Components: fileassoc; Tasks: fileassoc
+Root: HKA; Subkey: "Software\Classes\OcalOffice.TXT";                       ValueType: string; ValueName: "FriendlyTypeName"; ValueData: "Ocal Text Document"; Flags: uninsdeletekey; Components: fileassoc; Tasks: fileassoc
+Root: HKA; Subkey: "Software\Classes\OcalOffice.TXT";                       ValueType: string; ValueName: "AppUserModelId"; ValueData: "com.ocal.office"; Flags: uninsdeletekey; Components: fileassoc; Tasks: fileassoc
+Root: HKA; Subkey: "Software\Classes\OcalOffice.TXT\DefaultIcon";           ValueType: string; ValueName: ""; ValueData: "{app}\txt.ico,0"; Flags: uninsdeletekey; Components: fileassoc; Tasks: fileassoc
+Root: HKA; Subkey: "Software\Classes\OcalOffice.TXT\shell\open";            ValueType: string; ValueName: "FriendlyAppName"; ValueData: "Ocal Office"; Flags: uninsdeletekey; Components: fileassoc; Tasks: fileassoc
+Root: HKA; Subkey: "Software\Classes\OcalOffice.TXT\shell\open\command";    ValueType: string; ValueName: ""; ValueData: """{app}\{#MyAppExeName}"" ""%1"""; Flags: uninsdeletekey; Components: fileassoc; Tasks: fileassoc
+
+; JSON File Association
+Root: HKA; Subkey: "Software\Classes\.json";                                ValueType: string; ValueName: ""; ValueData: "OcalOffice.JSON"; Flags: uninsdeletevalue; Components: fileassoc; Tasks: fileassoc
+Root: HKA; Subkey: "Software\Classes\OcalOffice.JSON";                      ValueType: string; ValueName: ""; ValueData: "Ocal JSON Document"; Flags: uninsdeletekey; Components: fileassoc; Tasks: fileassoc
+Root: HKA; Subkey: "Software\Classes\OcalOffice.JSON\DefaultIcon";          ValueType: string; ValueName: ""; ValueData: "{app}\json.ico,0"; Flags: uninsdeletekey; Components: fileassoc; Tasks: fileassoc
+Root: HKA; Subkey: "Software\Classes\OcalOffice.JSON\shell\open";           ValueType: string; ValueName: "FriendlyAppName"; ValueData: "Ocal Office"; Flags: uninsdeletekey; Components: fileassoc; Tasks: fileassoc
+Root: HKA; Subkey: "Software\Classes\OcalOffice.JSON\shell\open\command";   ValueType: string; ValueName: ""; ValueData: """{app}\{#MyAppExeName}"" ""%1"""; Flags: uninsdeletekey; Components: fileassoc; Tasks: fileassoc
+
+; HTML File Association
+Root: HKA; Subkey: "Software\Classes\.html";                                ValueType: string; ValueName: ""; ValueData: "OcalOffice.HTML"; Flags: uninsdeletevalue; Components: fileassoc; Tasks: fileassoc
+Root: HKA; Subkey: "Software\Classes\.htm";                                 ValueType: string; ValueName: ""; ValueData: "OcalOffice.HTML"; Flags: uninsdeletevalue; Components: fileassoc; Tasks: fileassoc
+Root: HKA; Subkey: "Software\Classes\OcalOffice.HTML";                      ValueType: string; ValueName: ""; ValueData: "Ocal HTML Document"; Flags: uninsdeletekey; Components: fileassoc; Tasks: fileassoc
+Root: HKA; Subkey: "Software\Classes\OcalOffice.HTML\DefaultIcon";          ValueType: string; ValueName: ""; ValueData: "{app}\html.ico,0"; Flags: uninsdeletekey; Components: fileassoc; Tasks: fileassoc
+Root: HKA; Subkey: "Software\Classes\OcalOffice.HTML\shell\open";           ValueType: string; ValueName: "FriendlyAppName"; ValueData: "Ocal Office"; Flags: uninsdeletekey; Components: fileassoc; Tasks: fileassoc
+Root: HKA; Subkey: "Software\Classes\OcalOffice.HTML\shell\open\command";   ValueType: string; ValueName: ""; ValueData: """{app}\{#MyAppExeName}"" ""%1"""; Flags: uninsdeletekey; Components: fileassoc; Tasks: fileassoc
+
 ; PDF File Association
 Root: HKA; Subkey: "Software\Classes\.pdf";                                 ValueType: string; ValueName: ""; ValueData: "OcalOffice.PDF"; Flags: uninsdeletevalue; Components: pdfviewer; Tasks: fileassoc
 Root: HKA; Subkey: "Software\Classes\OcalOffice.PDF";                       ValueType: string; ValueName: ""; ValueData: "Ocal PDF Document"; Flags: uninsdeletekey; Components: pdfviewer; Tasks: fileassoc
@@ -174,6 +202,11 @@ Root: HKA; Subkey: "Software\Classes\Applications\Ocal Office.exe\SupportedTypes
 Root: HKA; Subkey: "Software\Classes\Applications\Ocal Office.exe\SupportedTypes";          ValueType: string; ValueName: ".pdf";               ValueData: "";                        Flags: uninsdeletekey
 Root: HKA; Subkey: "Software\Classes\Applications\Ocal Office.exe\SupportedTypes";          ValueType: string; ValueName: ".md";                ValueData: "";                        Flags: uninsdeletekey
 Root: HKA; Subkey: "Software\Classes\Applications\Ocal Office.exe\SupportedTypes";          ValueType: string; ValueName: ".markdown";          ValueData: "";                        Flags: uninsdeletekey
+Root: HKA; Subkey: "Software\Classes\Applications\Ocal Office.exe\SupportedTypes";          ValueType: string; ValueName: ".txt";               ValueData: "";                        Flags: uninsdeletekey
+Root: HKA; Subkey: "Software\Classes\Applications\Ocal Office.exe\SupportedTypes";          ValueType: string; ValueName: ".log";               ValueData: "";                        Flags: uninsdeletekey
+Root: HKA; Subkey: "Software\Classes\Applications\Ocal Office.exe\SupportedTypes";          ValueType: string; ValueName: ".json";              ValueData: "";                        Flags: uninsdeletekey
+Root: HKA; Subkey: "Software\Classes\Applications\Ocal Office.exe\SupportedTypes";          ValueType: string; ValueName: ".html";              ValueData: "";                        Flags: uninsdeletekey
+Root: HKA; Subkey: "Software\Classes\Applications\Ocal Office.exe\SupportedTypes";          ValueType: string; ValueName: ".htm";               ValueData: "";                        Flags: uninsdeletekey
 Root: HKA; Subkey: "Software\Classes\Applications\Ocal Office.exe\shell\open";              ValueType: string; ValueName: "FriendlyAppName";    ValueData: "Ocal Office";             Flags: uninsdeletekey
 Root: HKA; Subkey: "Software\Classes\Applications\Ocal Office.exe\shell\open\command";      ValueType: string; ValueName: "";                   ValueData: """{app}\{#MyAppExeName}"" ""%1"""; Flags: uninsdeletekey
 
@@ -195,6 +228,11 @@ Root: HKA; Subkey: "Software\OcalOffice\Capabilities\FileAssociations";         
 Root: HKA; Subkey: "Software\OcalOffice\Capabilities\FileAssociations";                   ValueType: string; ValueName: ".odp";       ValueData: "OcalOffice.PPTX"; Flags: uninsdeletekey
 Root: HKA; Subkey: "Software\OcalOffice\Capabilities\FileAssociations";                   ValueType: string; ValueName: ".md";        ValueData: "OcalOffice.MD";   Flags: uninsdeletekey
 Root: HKA; Subkey: "Software\OcalOffice\Capabilities\FileAssociations";                   ValueType: string; ValueName: ".markdown";  ValueData: "OcalOffice.MD";   Flags: uninsdeletekey
+Root: HKA; Subkey: "Software\OcalOffice\Capabilities\FileAssociations";                   ValueType: string; ValueName: ".txt";       ValueData: "OcalOffice.TXT";  Flags: uninsdeletekey
+Root: HKA; Subkey: "Software\OcalOffice\Capabilities\FileAssociations";                   ValueType: string; ValueName: ".log";       ValueData: "OcalOffice.TXT";  Flags: uninsdeletekey
+Root: HKA; Subkey: "Software\OcalOffice\Capabilities\FileAssociations";                   ValueType: string; ValueName: ".json";      ValueData: "OcalOffice.JSON"; Flags: uninsdeletekey
+Root: HKA; Subkey: "Software\OcalOffice\Capabilities\FileAssociations";                   ValueType: string; ValueName: ".html";      ValueData: "OcalOffice.HTML"; Flags: uninsdeletekey
+Root: HKA; Subkey: "Software\OcalOffice\Capabilities\FileAssociations";                   ValueType: string; ValueName: ".htm";       ValueData: "OcalOffice.HTML"; Flags: uninsdeletekey
 Root: HKA; Subkey: "Software\OcalOffice\Capabilities\FileAssociations";                   ValueType: string; ValueName: ".pdf";       ValueData: "OcalOffice.PDF";  Flags: uninsdeletekey
 Root: HKA; Subkey: "Software\RegisteredApplications";                                     ValueType: string; ValueName: "Ocal Office"; ValueData: "Software\OcalOffice\Capabilities"; Flags: uninsdeletevalue
 
@@ -1446,6 +1484,12 @@ begin
     RegDeleteKeyIncludingSubkeys(HKLM, 'Software\Classes\OcalOffice.PPTX');
     RegDeleteKeyIncludingSubkeys(HKCU, 'Software\Classes\OcalOffice.MD');
     RegDeleteKeyIncludingSubkeys(HKLM, 'Software\Classes\OcalOffice.MD');
+    RegDeleteKeyIncludingSubkeys(HKCU, 'Software\Classes\OcalOffice.TXT');
+    RegDeleteKeyIncludingSubkeys(HKLM, 'Software\Classes\OcalOffice.TXT');
+    RegDeleteKeyIncludingSubkeys(HKCU, 'Software\Classes\OcalOffice.JSON');
+    RegDeleteKeyIncludingSubkeys(HKLM, 'Software\Classes\OcalOffice.JSON');
+    RegDeleteKeyIncludingSubkeys(HKCU, 'Software\Classes\OcalOffice.HTML');
+    RegDeleteKeyIncludingSubkeys(HKLM, 'Software\Classes\OcalOffice.HTML');
     RegDeleteKeyIncludingSubkeys(HKCU, 'Software\Classes\OcalOffice.PDF');
     RegDeleteKeyIncludingSubkeys(HKLM, 'Software\Classes\OcalOffice.PDF');
 
@@ -1462,6 +1506,10 @@ begin
     CleanExplorerOpenWith('.pptx', 'OcalOffice.PPTX', 'Ocal Office.exe');
     CleanExplorerOpenWith('.ppt',  'OcalOffice.PPTX', 'Ocal Office.exe');
     CleanExplorerOpenWith('.md',   'OcalOffice.MD',   'Ocal Office.exe');
+    CleanExplorerOpenWith('.txt',  'OcalOffice.TXT',  'Ocal Office.exe');
+    CleanExplorerOpenWith('.log',  'OcalOffice.TXT',  'Ocal Office.exe');
+    CleanExplorerOpenWith('.json', 'OcalOffice.JSON', 'Ocal Office.exe');
+    CleanExplorerOpenWith('.html', 'OcalOffice.HTML', 'Ocal Office.exe');
     CleanExplorerOpenWith('.pdf',  'OcalOffice.PDF',  'Ocal Office.exe');
 
     SHChangeNotify(SHCNE_ASSOCCHANGED, SHCNF_FLUSH, 0, 0);
