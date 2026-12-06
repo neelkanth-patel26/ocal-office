@@ -1,12 +1,12 @@
 ; ============================================================
 ;  Ocal Office - Inno Setup 6 Installer
-;  Version  : 0.12.61
+;  Version  : 0.12.62
 ;  Builder  : Gaming Network Studio
 ;  Compiler : Inno Setup 6
 ; ============================================================
 
 #define MyAppName "Ocal Office"
-#define MyAppVersion "0.12.61"
+#define MyAppVersion "0.12.62"
 #define MyAppPublisher "Gaming Network Studio"
 #define MyAppURL "https://github.com/neelkanth-patel26/ocal-office"
 #define MyAppExeName "Ocal Office.exe"
@@ -597,6 +597,11 @@ begin
     Result := False;
 end;
 
+function IsUpdateMode(): Boolean;
+begin
+  Result := (ExpandConstant('{param:UPDATE|0}') = '1') or WizardSilent();
+end;
+
 procedure CurInstallProgressChanged(CurProgress, MaxProgress: Integer);
 var
   Pct: Integer;
@@ -609,7 +614,10 @@ begin
     if NewW > PnlProgressTrack.Width then
       NewW := PnlProgressTrack.Width;
     PnlProgressFill.Width := NewW;
-    LblInstallStatus.Caption := 'Extracting Ocal Office files...';
+    if IsUpdateMode() then
+      LblInstallStatus.Caption := 'Updating Ocal Office files...'
+    else
+      LblInstallStatus.Caption := 'Extracting Ocal Office files...';
     LblProgressPct.Caption := Format('%d%%', [Pct]);
   end;
 end;
@@ -662,7 +670,10 @@ var
 begin
   OptionsVisible := False;
 
-  WizardForm.Caption := 'Ocal Office Setup';
+  if IsUpdateMode() then
+    WizardForm.Caption := 'Ocal Office Update'
+  else
+    WizardForm.Caption := 'Ocal Office Setup';
   WizardForm.ClientWidth := ScaleX(560);
   WizardForm.ClientHeight := ScaleY(256);
   WizardForm.Position := poScreenCenter;
@@ -1153,7 +1164,10 @@ begin
 
   LblInstallTitle := TLabel.Create(WizardForm);
   LblInstallTitle.Parent := PnlInstalling;
-  LblInstallTitle.Caption := 'Installing Ocal Office...';
+  if IsUpdateMode() then
+    LblInstallTitle.Caption := 'Updating Ocal Office...'
+  else
+    LblInstallTitle.Caption := 'Installing Ocal Office...';
   LblInstallTitle.Font.Name := 'Segoe UI';
   LblInstallTitle.Font.Size := 16;
   LblInstallTitle.Font.Color := COLOR_TEXT;
@@ -1163,7 +1177,10 @@ begin
 
   LblInstallStatus := TLabel.Create(WizardForm);
   LblInstallStatus.Parent := PnlInstalling;
-  LblInstallStatus.Caption := 'Extracting Ocal Office files and configuring features...';
+  if IsUpdateMode() then
+    LblInstallStatus.Caption := 'Updating Ocal Office to v{#MyAppVersion}...'
+  else
+    LblInstallStatus.Caption := 'Extracting Ocal Office files and configuring features...';
   LblInstallStatus.Font.Name := 'Segoe UI';
   LblInstallStatus.Font.Color := COLOR_MUTED;
   LblInstallStatus.Font.Size := 9;

@@ -1,8 +1,8 @@
 {
-  "tag_name": "v0.12.61",
+  "tag_name": "v0.12.62",
   "target_commitish": "main",
-  "name": "Ocal Office v0.12.61 Hotfix",
-  "body": "## Ocal Office v0.12.61 (Hotfix)\n\n### Fixed\n- **Ocal AI Branding**: Updated the PDF AI panel header (`apps/pdf`) and shared `ribbonAiAssistant` i18n strings (`packages/i18n/src/common-ribbon.ts`) from `Genspark` to `Ocal AI` so all editors consistently display **Ocal AI**.\n",
+  "name": "Ocal Office v0.12.62",
+  "body": "## Ocal Office v0.12.62\n\n### Improved\n- **Visual Update Progress Window**: When restarting to install an update (from Settings or the update dialog), the installer now displays an **Updating Ocal Office...** progress window (`Updating Ocal Office to v0.12.62...`) with a live progress bar and percentage before relaunching.\n",
   "draft": false,
   "prerelease": false
 }
