@@ -1,8 +1,8 @@
 {
-  "tag_name": "v0.12.60",
+  "tag_name": "v0.12.61",
   "target_commitish": "main",
-  "name": "Ocal Office v0.12.60 Hotfix",
-  "body": "## Ocal Office v0.12.60 (Hotfix)\n\n### Fixed\n- **In-App Auto-Updater on Windows**: Fixed the bug where clicking **Restart to install** closed the app without applying the downloaded update. Replaced the broken `cmd.exe` launcher with a detached PowerShell updater script that waits for Electron processes to exit, runs the Inno Setup installer silently against the current install directory, and relaunches Ocal Office.\n- **Update Download Integrity**: Added incomplete-download detection and retry when a stream ends before `Content-Length` is reached.\n",
+  "name": "Ocal Office v0.12.61 Hotfix",
+  "body": "## Ocal Office v0.12.61 (Hotfix)\n\n### Fixed\n- **Ocal AI Branding**: Updated the PDF AI panel header (`apps/pdf`) and shared `ribbonAiAssistant` i18n strings (`packages/i18n/src/common-ribbon.ts`) from `Genspark` to `Ocal AI` so all editors consistently display **Ocal AI**.\n",
   "draft": false,
   "prerelease": false
 }
