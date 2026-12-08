@@ -5964,6 +5964,7 @@ export function App() {
     const contentH = twipsToPx(section.pageHeight) - effTopSingle - effBottomSingle
     let slices: PageSlice[] = []
     let timer: number | null = null
+    let pendingSince: number | null = null
     let rowFillSig = ''
     // wrapped boxes placed on a page, by page: the obstacles the passes seed
     let pageBoxes: PageBoxObstacles = new Map()
@@ -6237,6 +6238,7 @@ export function App() {
         return
       }
       timer = null
+      pendingSince = null
       lastPassAt = performance.now()
       const edited = fastEdits
       fastEdits = new Set()
@@ -7825,16 +7827,23 @@ export function App() {
         return
       }
       if (timer) window.clearTimeout(timer)
-      // a whole-document pass after every pause blocks typing on long
-      // documents: wait longer when the last pass was slow (Word paginates in
-      // the background too); short documents keep the 300 ms feel. A typed
-      // edit arriving after a follow-up re-arms the timer with the edit delay.
-      timer = window.setTimeout(
-        duePass,
-        isFollowUp
-          ? FOLLOW_UP_PASS_DELAY_MS
-          : Math.min(EDIT_PASS_DEBOUNCE_MAX_MS, Math.max(300, lastPassMs * EDIT_PASS_DUTY)),
-      )
+      const now = performance.now()
+      if (pendingSince === null) pendingSince = now
+      if (isFollowUp) {
+        timer = window.setTimeout(duePass, FOLLOW_UP_PASS_DELAY_MS)
+        return
+      }
+      // Structural edits (Enter / block split / paste) must paginate promptly so
+      // the page never visibly stretches instead of moving to the next page.
+      const isStructural = fastIndex === null
+      const baseDelay = isStructural
+        ? Math.min(EDIT_PASS_DEBOUNCE_MAX_MS, Math.max(30, lastPassMs * EDIT_PASS_DUTY))
+        : Math.min(EDIT_PASS_DEBOUNCE_MAX_MS, Math.max(150, lastPassMs * EDIT_PASS_DUTY))
+      const maxWait = isStructural
+        ? Math.min(EDIT_PASS_DEBOUNCE_MAX_MS, Math.max(80, lastPassMs * EDIT_PASS_DUTY))
+        : Math.min(EDIT_PASS_DEBOUNCE_MAX_MS, Math.max(300, lastPassMs * EDIT_PASS_DUTY))
+      const remainingMaxWait = Math.max(0, maxWait - (now - pendingSince))
+      timer = window.setTimeout(duePass, Math.min(baseDelay, remainingMaxWait))
     }
     // while a phased open streams its tail, this effect re-runs as the section
     // state fills in: a synchronous whole-document pass per run made a long

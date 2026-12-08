@@ -1,8 +1,8 @@
 {
-  "tag_name": "v0.12.62",
+  "tag_name": "v0.12.63",
   "target_commitish": "main",
-  "name": "Ocal Office v0.12.62",
-  "body": "## Ocal Office v0.12.62\n\n### Improved\n- **Visual Update Progress Window**: When restarting to install an update (from Settings or the update dialog), the installer now displays an **Updating Ocal Office...** progress window (`Updating Ocal Office to v0.12.62...`) with a live progress bar and percentage before relaunching.\n",
+  "name": "Ocal Office v0.12.63",
+  "body": "## Ocal Office v0.12.63\n\n### Fixed\n- **Docs Pagination on Enter / Typing**: Fixed the pagination debounce starvation in Docs (`apps/docs`) so pressing Enter or typing continuously at the bottom of a page moves content promptly to the next page instead of stretching the page height.\n",
   "draft": false,
   "prerelease": false
 }
