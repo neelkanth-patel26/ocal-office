@@ -1,12 +1,12 @@
 ; ============================================================
 ;  Ocal Office - Inno Setup 6 Installer
-;  Version  : 0.12.63
+;  Version  : 0.12.64
 ;  Builder  : Gaming Network Studio
 ;  Compiler : Inno Setup 6
 ; ============================================================
 
 #define MyAppName "Ocal Office"
-#define MyAppVersion "0.12.63"
+#define MyAppVersion "0.12.64"
 #define MyAppPublisher "Gaming Network Studio"
 #define MyAppURL "https://github.com/neelkanth-patel26/ocal-office"
 #define MyAppExeName "Ocal Office.exe"
@@ -247,6 +247,7 @@ Root: HKA; Subkey: "Software\OcalOffice"; ValueType: string; ValueName: "Install
 
 ; ── Post-Install Run ────────────────────────────────────────
 [Run]
+Filename: "{app}\{#MyAppExeName}"; Flags: nowait skipifnotsilent; Check: RelaunchAfterUpdate
 Filename: "{app}\{#MyAppExeName}"; Description: "{cm:LaunchAfterInstall}"; Flags: nowait postinstall skipifsilent
 Filename: "{#MyAppURL}/releases/tag/v{#MyAppVersion}"; Description: "{cm:ReleaseNotes}"; Flags: shellexec postinstall skipifsilent unchecked
 
@@ -595,6 +596,11 @@ begin
   end
   else
     Result := False;
+end;
+
+function RelaunchAfterUpdate(): Boolean;
+begin
+  Result := ExpandConstant('{param:RELAUNCH|0}') = '1';
 end;
 
 function IsUpdateMode(): Boolean;

@@ -445,7 +445,7 @@ import {
   takeTornTab,
 } from './detached-windows'
 import { setAiAuthGate } from '@ocal/ai-provider'
-import { applyUpdateChannel, checkForUpdatesNow, initAutoUpdater } from './updater'
+import { applyUpdateChannel, checkFromSettings, initAutoUpdater } from './updater'
 import { showAboutWindow } from './about-window'
 import { showSignInPromptWindow } from './auth-prompt-window'
 import { isUpdateChannel, type UpdateChannel } from '../shared/update-api'
@@ -6039,35 +6039,7 @@ function registerHomeIpc(): void {
     })
   })
 
-  ipcMain.handle('update:check-github', async () => {
-    const currentVersion = app.getVersion()
-    const fallbackUrl = 'https://github.com/neelkanth-patel26/ocal-office/releases/latest'
-    try {
-      const response = await fetch('https://api.github.com/repos/neelkanth-patel26/ocal-office/releases/latest', {
-        headers: { Accept: 'application/vnd.github+json', 'User-Agent': 'Ocal-Office' },
-        signal: AbortSignal.timeout(8000),
-      })
-      if (!response.ok) return { currentVersion, latestVersion: null, isUpdateAvailable: false, url: fallbackUrl }
-      const json = (await response.json()) as { tag_name?: string; html_url?: string }
-      const latest = (json.tag_name ?? '').replace(/^[vV]/, '') || null
-      const compare = (a: string, b: string) => {
-        const pa = a.split('.').map((n) => parseInt(n, 10) || 0)
-        const pb = b.split('.').map((n) => parseInt(n, 10) || 0)
-        for (let i = 0; i < Math.max(pa.length, pb.length); i++) {
-          const diff = (pa[i] ?? 0) - (pb[i] ?? 0)
-          if (diff !== 0) return diff > 0
-        }
-        return false
-      }
-      const isUpdateAvailable = Boolean(latest && compare(latest, currentVersion))
-      if (isUpdateAvailable) {
-        void checkForUpdatesNow()
-      }
-      return { currentVersion, latestVersion: latest, isUpdateAvailable, url: json.html_url || fallbackUrl }
-    } catch {
-      return { currentVersion, latestVersion: null, isUpdateAvailable: false, url: fallbackUrl }
-    }
-  })
+  ipcMain.handle('update:check-github', () => checkFromSettings())
 
   ipcMain.handle('update:open-download-page', (_event, url?: unknown) => {
     const target =

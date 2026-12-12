@@ -106,6 +106,13 @@ export function currentUpdateUiState(): UpdateUiState | null {
   return currentState
 }
 
+/** Keep About and its actions live during a silent download without opening a window. */
+export function rememberUpdate(state: UpdateUiState, windowActions: UpdateActions): void {
+  currentState = state
+  actions = windowActions
+  broadcastState()
+}
+
 export function showUpdateWindow(
   parent: BrowserWindow | null,
   state: UpdateUiState,

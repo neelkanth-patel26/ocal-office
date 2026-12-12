@@ -2679,13 +2679,15 @@ export function SettingsModal({
                   label={t('versionLabel')}
                   value={
                     updateCheckResult?.checked
-                      ? updateCheckResult.isUpdateAvailable && updateCheckResult.latestVersion
+                      ? !updateCheckResult.latestVersion
+                        ? `${appVersion || '—'} · Update check failed. Try again.`
+                        : updateCheckResult.isUpdateAvailable
                         ? `${appVersion || '—'} (v${updateCheckResult.latestVersion} available)`
                         : `${appVersion || '—'} · Up to date`
                       : appVersion || '—'
                   }
                   action={
-                    updateCheckResult?.isUpdateAvailable ? (
+                    updateState ? null : updateCheckResult?.isUpdateAvailable ? (
                       <button
                         type="button"
                         className="set-btn primary"
@@ -2718,7 +2720,7 @@ export function SettingsModal({
                                 })
                               }
                             })
-                            .catch(() => {})
+                            .catch(() => setUpdateCheckResult({ checked: true, isUpdateAvailable: false, latestVersion: null, url: '' }))
                             .finally(() => setCheckingUpdate(false))
                         }}
                       >
@@ -2763,6 +2765,7 @@ export function SettingsModal({
                     }))}
                     onPick={(v) => {
                       const next = v === 'beta' ? 'beta' : 'stable'
+                      setUpdateCheckResult(null)
                       setChannel(next)
                       void window.aiOffice.setUpdateChannel(next)
                     }}

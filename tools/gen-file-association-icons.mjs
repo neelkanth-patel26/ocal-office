@@ -4,15 +4,12 @@
  * `icon` field): <type>.icns for the macOS CFBundleDocumentTypes entry and
  * <type>.ico for the NSIS DefaultIcon registry value.
  *
- * Source of truth is the shell renderer's file-type tiles
- * (apps/shell/src/renderer/src/assets/file-*.svg) so Finder/Explorer show the
- * same visual language as the in-app recent-files list. The SVGs are
- * rasterized with the system Chrome via Playwright (transparent background),
- * then packed with `iconutil` (icns, macOS host only) and a hand-rolled
- * PNG-entry ICO container.
+ * Windows uses the size-specific Explorer drawings in explorer-icon.mjs,
+ * falling back to renderer tiles for formats without a drawing. macOS
+ * builds ICNS from the renderer tiles using iconutil.
  *
- * Regenerate after changing any file-*.svg:
- *   node tools/gen-file-association-icons.mjs
+ * Regenerate all icons or select types, for example
+ *   node tools/gen-file-association-icons.mjs docx pptx xlsx md pdf txt
  */
 
 import { execFileSync } from 'node:child_process'
@@ -20,6 +17,7 @@ import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'nod
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { explorerIcon } from './explorer-icon.mjs'
 import { chromium } from 'playwright'
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..')
@@ -57,7 +55,7 @@ const ICONSET_ENTRIES = [
   ['icon_512x512.png', 512],
   ['icon_512x512@2x.png', 1024],
 ]
-const WIN_SIZES = [16, 24, 32, 48, 64, 128, 256]
+const WIN_SIZES = [16, 20, 24, 28, 32, 40, 48, 64, 80, 96, 128, 256]
 
 /** ICO container with PNG-compressed entries (supported since Vista). */
 function buildIco(entries) {
@@ -101,35 +99,44 @@ async function renderPng(browser, svgDataUrl, canvasSize, contentSize) {
   }
 }
 
-const browser = await chromium.launch({ channel: 'chrome', headless: true })
+const browser = await chromium.launch({
+  channel: process.platform === 'win32' ? 'msedge' : 'chrome',
+  headless: true,
+})
 const tmp = mkdtempSync(join(tmpdir(), 'genoffice-file-icons-'))
 
 try {
   for (const [type, svgName] of Object.entries(TYPES)) {
+    if (process.argv.length > 2 && !process.argv.slice(2).includes(type)) continue
     const svg = readFileSync(join(svgDir, svgName))
     const dataUrl = `data:image/svg+xml;base64,${svg.toString('base64')}`
 
-    const macPngs = new Map()
-    for (const size of MAC_CANVAS_SIZES) {
-      macPngs.set(
-        size,
-        await renderPng(browser, dataUrl, size, Math.round(size * MAC_CONTENT_RATIO)),
-      )
+    if (process.platform === 'darwin') {
+      const macPngs = new Map()
+      for (const size of MAC_CANVAS_SIZES) {
+        macPngs.set(
+          size,
+          await renderPng(browser, dataUrl, size, Math.round(size * MAC_CONTENT_RATIO)),
+        )
+      }
+      const iconset = join(tmp, `${type}.iconset`)
+      mkdirSync(iconset, { recursive: true })
+      for (const [name, size] of ICONSET_ENTRIES) {
+        writeFileSync(join(iconset, name), macPngs.get(size))
+      }
+      execFileSync('iconutil', ['-c', 'icns', iconset, '-o', join(outDir, `${type}.icns`)])
     }
-    const iconset = join(tmp, `${type}.iconset`)
-    mkdirSync(iconset, { recursive: true })
-    for (const [name, size] of ICONSET_ENTRIES) {
-      writeFileSync(join(iconset, name), macPngs.get(size))
-    }
-    execFileSync('iconutil', ['-c', 'icns', iconset, '-o', join(outDir, `${type}.icns`)])
-
     const winEntries = []
     for (const size of WIN_SIZES) {
-      winEntries.push({ size, png: await renderPng(browser, dataUrl, size, size) })
+      const artwork = explorerIcon(type, size)
+      const winUrl = artwork
+        ? 'data:image/svg+xml;base64,' + Buffer.from(artwork).toString('base64')
+        : dataUrl
+      winEntries.push({ size, png: await renderPng(browser, winUrl, size, size) })
     }
     writeFileSync(join(outDir, `${type}.ico`), buildIco(winEntries))
 
-    console.log(`generated ${type}.icns + ${type}.ico`)
+    console.log(`generated ${type}.ico`)
   }
 } finally {
   rmSync(tmp, { recursive: true, force: true })

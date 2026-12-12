@@ -348,6 +348,7 @@ export function createDefaultAppService(deps: DefaultAppDeps): DefaultAppService
       ops.push(deps.run('reg', ['add', supportedKey, '/v', ext, '/d', '', '/f']))
       if (!seenProgIds.has(progId)) {
         seenProgIds.add(progId)
+        const icon = join(dirname(exePath), progId.slice('OcalOffice.'.length).toLowerCase() + '.ico')
         ops.push(
           deps.run('reg', ['add', `HKCU\\Software\\Classes\\${progId}`, '/ve', '/d', desc, '/f']),
           deps.run('reg', [
@@ -355,7 +356,7 @@ export function createDefaultAppService(deps: DefaultAppDeps): DefaultAppService
             `HKCU\\Software\\Classes\\${progId}\\DefaultIcon`,
             '/ve',
             '/d',
-            `${exePath},0`,
+            `${existsSync(icon) ? icon : exePath},0`,
             '/f',
           ]),
           deps.run('reg', [
