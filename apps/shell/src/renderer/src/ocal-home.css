@@ -1,28 +1,92 @@
-/* Compact, theme-aware desktop home. Editors retain their own styling. */
+/* light-dark follows the shell's explicit or system color-scheme. */
+:root {
+  --ice-sky: light-dark(#ffffff, #292929);
+  --ice-image: none;
+  --ice-wallpaper: var(--ice-image) right center / cover no-repeat, var(--ice-sky);
+  --ice-panel: light-dark(#ffffff, #282828b8);
+  --ice-solid: light-dark(#ffffff, #252525);
+  --ice-edge: light-dark(#ededed, #ffffff30);
+  --ice-shadow: light-dark(#0000000a, #00000066);
+  --ice-ink: light-dark(#262626, #e5e5e5);
+  --ice-selection: light-dark(#e9e9e9, #494949);
+  --ice-action: light-dark(#222222, #484848);
+  --ice-highlight: light-dark(#383838, #626262);
+  --ice-blur: blur(20px) saturate(125%);
+  --ice-elevation: 0 8px 26px var(--ice-shadow);
+}
+
+:root[data-theme='dark'] {
+  --ice-image: url('./graphite.png');
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    --ice-image: url('./graphite.png');
+  }
+}
+
+body .ocal-workbench {
+  --text-primary: light-dark(#202020, #f5f5f5);
+  --text: var(--text-primary);
+  --text-secondary: light-dark(#505050, #dadada);
+  --text-muted: var(--text-secondary);
+  --text-tertiary: light-dark(#666666, #bfbfbf);
+  --accent: light-dark(#262626, #dedede);
+  --accent-hover: light-dark(#161616, #5ba5ff);
+  --accent-soft: var(--ice-selection);
+  --bg-hover: light-dark(#f3f3f3, #3a3a3a);
+  --border: light-dark(#e8e8e8, #ffffff30);
+  --surface: var(--ice-solid);
+  color: var(--text);
+  background: var(--ice-wallpaper);
+}
+
+.ocal-workbench .content {
+  background: transparent;
+}
+.ocal-home-content .quick-card,
+.ocal-home-content .recents::before,
+body .star-prompt {
+  background: var(--ice-panel);
+  border-color: var(--ice-edge);
+  backdrop-filter: var(--ice-blur);
+  box-shadow: var(--ice-elevation);
+}
+body .star-prompt {
+  --accent: light-dark(#282828, #dedede);
+  --accent-hover: light-dark(#161616, #ffffff);
+  background: color-mix(in srgb, var(--ice-solid) 86%, transparent);
+}
+/* A backdrop filter on the sidebar would confine fixed dialogs and menus
+   to its scrollport. Keep the translucent tint on the sidebar itself. */
 .ocal-workbench .sidebar {
-  padding: 18px 12px 12px;
-  background: var(--surface);
-  border-color: var(--border);
+  background: var(--ice-panel);
+  border-color: var(--ice-edge);
+  box-shadow: var(--ice-elevation);
+  padding: 20px 14px 14px;
 }
 .ocal-workbench .sidebar-nav {
-  gap: 3px;
+  gap: 5px;
 }
 .ocal-workbench .nav-item {
-  min-height: 36px;
-  padding: 8px 10px;
-  border-radius: 6px;
+  min-height: 40px;
+  padding: 9px 12px;
+  border-radius: 11px;
   font-size: 13px;
-  outline: none;
 }
 .ocal-workbench .nav-item:focus-visible {
-  box-shadow: inset 0 0 0 1px var(--border-hover);
+  outline: 2px solid var(--accent);
 }
-.ocal-workbench .nav-item.active {
-  background: var(--accent-soft);
-  color: var(--accent);
+.ocal-workbench .nav-item.active,
+.ocal-open-file,
+.ocal-home-content .filter-pill.active {
+  background: linear-gradient(130deg, var(--ice-highlight), var(--ice-action));
+  box-shadow:
+    inset 0 1px var(--ice-edge),
+    0 4px 12px var(--ice-shadow);
+  color: var(--accent-text);
 }
-.ocal-workbench .nav-item.active svg {
-  color: var(--accent);
+.ocal-workbench .nav-item.active :is(svg, .nav-count) {
+  color: inherit;
 }
 .ocal-workbench .nav-count {
   font-size: 11px;
@@ -34,57 +98,51 @@
 .ocal-workbench .account-btn {
   padding: 10px;
   border: 0;
-  border-radius: 5px;
+  border-radius: 10px;
   background: transparent;
 }
 .ocal-workbench .account-btn:hover {
   background: var(--bg-hover);
 }
-.ocal-workbench .account-avatar {
-  border-radius: 6px;
-}
 .ocal-workbench .ocal-home-content {
-  padding: 24px 30px 32px;
-  background: var(--surface);
+  padding: 28px 32px 32px;
   container-type: inline-size;
 }
 .ocal-home-content > section {
   width: 100%;
-  max-width: none;
-  margin-inline: 0;
+  max-width: 1400px;
+  margin-inline: auto;
 }
 .ocal-home-toolbar {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 16px;
-  margin-bottom: 28px;
+  margin-bottom: 26px;
 }
 .ocal-home-toolbar h1 {
   margin: 0;
   color: var(--text-primary);
-  font-size: 22px;
-  font-weight: 600;
-  letter-spacing: -0.025em;
+  font-size: 28px;
+  font-weight: 650;
+  letter-spacing: -0.035em;
 }
 .ocal-open-file {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 8px;
-  min-height: 32px;
-  padding: 6px 12px;
-  border: 1px solid var(--border);
-  border-radius: 5px;
-  background: var(--surface);
-  color: var(--text-primary);
+  min-height: 38px;
+  padding: 8px 16px;
+  border: 0;
+  border-radius: 11px;
   font: inherit;
-  font-size: 12px;
+  font-size: 13px;
+  font-weight: 600;
   cursor: pointer;
 }
 .ocal-open-file:hover {
-  background: var(--bg-hover);
-  border-color: var(--border-hover);
+  background: var(--ice-action);
 }
 .ocal-open-file:focus-visible,
 .ocal-home-content .quick-card:focus-visible {
@@ -92,67 +150,80 @@
   outline-offset: 2px;
 }
 .ocal-section-title {
-  margin: 0 0 12px;
-  font-size: 13px;
+  margin: 0 0 13px;
+  font-size: 15px;
   font-weight: 600;
-  color: var(--text-secondary);
+  color: var(--text-primary);
 }
 .ocal-home-content .quick-cards {
   display: grid;
-  grid-template-columns: repeat(7, minmax(105px, 165px));
-  gap: 10px;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 12px;
 }
 .ocal-home-content .quick-card {
-  display: flex;
-  flex-direction: row;
   align-items: center;
-  gap: 11px;
-  min-height: 62px;
-  padding: 12px;
-  border: 1px solid var(--border);
-  border-radius: 6px;
-  background: var(--surface);
+  gap: 10px;
+  padding: 17px 6px 14px;
+  border-radius: 16px;
   color: var(--text-primary);
-  box-shadow: none;
   transition:
-    background 0.12s,
-    border-color 0.12s;
+    background 0.16s,
+    transform 0.16s;
 }
 .ocal-home-content .quick-card:hover {
-  background: var(--bg-hover);
-  border-color: var(--border-hover);
-  transform: none;
-  box-shadow: none;
+  background: var(--ice-solid);
+  border-color: var(--ice-edge);
+  transform: translateY(-2px);
 }
 .quick-icon-wrap {
   display: inline-flex;
   flex-shrink: 0;
+  filter: drop-shadow(0 4px 5px var(--ice-shadow));
 }
-.ocal-home-content .quick-icon-wrap svg {
-  width: 25px;
-  height: 25px;
+.ocal-home-content .quick-text {
+  align-items: center;
+  text-align: center;
 }
 .ocal-home-content .quick-title {
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 600;
 }
 .ocal-home-content .quick-sub {
-  font-size: 10px;
-  margin-top: 2px;
+  font-size: 11px;
+}
+/* Filter the backing layer only so file menus retain viewport coordinates. */
+.ocal-home-content .recents::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  pointer-events: none;
 }
 .ocal-home-content .recents {
-  margin-top: 30px;
-  padding: 0;
-  border: 0;
-  border-radius: 0;
-  background: transparent;
+  position: relative;
+  isolation: isolate;
+  margin-top: 26px;
+  padding: 0 0 12px;
+  border: 1px solid var(--ice-edge);
+  border-radius: 20px;
 }
 .ocal-home-content .recents-toolbar {
-  top: -24px;
+  top: -28px;
   gap: 14px;
-  padding: 8px 0 14px;
-  background: var(--surface);
-  border-bottom: none;
+  padding: 18px 20px 14px;
+  background: color-mix(in srgb, var(--ice-solid) 48%, transparent);
+  backdrop-filter: var(--ice-blur);
+  border-radius: 20px 20px 0 0;
+  border-bottom: 1px solid var(--border);
+}
+.ocal-home-content .recent-table {
+  background: transparent;
+  border: 0;
+  margin-inline: 10px;
+}
+.ocal-home-content .file-search {
+  background: var(--ice-panel);
 }
 .ocal-home-content .recents-heading {
   order: -2;
@@ -161,7 +232,7 @@
   gap: 8px;
 }
 .ocal-home-content .recents-heading .section-label {
-  font-size: 14px;
+  font-size: 17px;
   font-weight: 600;
   color: var(--text-primary);
   letter-spacing: 0;
@@ -192,14 +263,10 @@
 .ocal-home-content .filter-pill {
   padding: 5px 10px;
   font-size: 12px;
-  border-radius: 4px;
+  border-radius: 9px;
   color: var(--text-secondary);
 }
-.ocal-home-content .filter-pill.active {
-  background: var(--bg-hover);
-  color: var(--text-primary);
-  box-shadow: none;
-}
+
 .ocal-home-content .recent-columns {
   background: transparent;
   font-size: 11px;
@@ -208,10 +275,10 @@
 }
 .ocal-home-content .recent-item {
   min-height: 48px;
-  border-radius: 4px;
+  border-radius: 9px;
 }
 .ocal-home-content .proj-empty {
-  min-height: 160px;
+  min-height: 195px;
   margin: 0;
   padding: 30px 16px;
   border: 0;
@@ -223,7 +290,7 @@
 .ocal-home-content .proj-empty-icon {
   width: 28px;
   height: 28px;
-  opacity: 0.65;
+  color: var(--ice-ink);
 }
 .ocal-home-content .empty-hint {
   max-width: 420px;
@@ -246,13 +313,23 @@
 }
 @container (max-width: 780px) {
   .ocal-home-content .quick-cards {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .ocal-home-content .quick-title {
+    font-size: 12px;
   }
 }
-@container (max-width: 480px) {
+@container (max-width: 640px) {
+  .ocal-home-content .quick-cards {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+@container (max-width: 390px) {
   .ocal-home-content .quick-cards {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
+}
+@container (max-width: 480px) {
   .ocal-home-content .file-search-group {
     flex-basis: 100%;
   }
@@ -262,11 +339,13 @@
 }
 @media (max-width: 900px) {
   .ocal-workbench .ocal-home-content {
-    padding: 20px;
+    padding: 28px 20px;
   }
 }
 @media (prefers-reduced-motion: reduce) {
+  .ocal-home-content .quick-card:hover,
   .ocal-home-content .quick-card {
     transition: none;
+    transform: none;
   }
 }

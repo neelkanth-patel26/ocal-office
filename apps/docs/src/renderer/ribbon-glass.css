@@ -1,0 +1,127 @@
+/* Keep the measured ribbon geometry intact. Filters on ribbon ancestors
+   would trap the fixed menus inside the horizontal scroll area. */
+.ribbon {
+  --rb-start: light-dark(#ffffff, #242424);
+  --rb-end: light-dark(#ffffff, #151515);
+  --rb-line: light-dark(#d5d8dc, #ffffff26);
+  --rb-label: light-dark(#242424, #f1f1f1);
+  --rb-ink: light-dark(#1154b5, #ffffff);
+  --rb-hover: light-dark(#dcecff, #484848);
+  --rb-selected: light-dark(#cde4ff, #585858);
+  --rb-ring: light-dark(#5395e9, #a8a8a8);
+  --rb-action: light-dark(#175ccd, #555555);
+  --rb-action-hover: light-dark(#124cae, #686868);
+  --rb-on-action: #ffffff;
+  --ribbon-icon: light-dark(#484848, #d5d5d5);
+  --ribbon-icon-hover: var(--rb-ink);
+  background: linear-gradient(115deg, var(--rb-start), var(--rb-end));
+  border-bottom-color: var(--rb-line);
+  color: var(--rb-label);
+}
+
+.ribbon-tabs .ribbon-tab {
+  border-radius: 9px;
+}
+.ribbon-tabs .ribbon-tab:not(.ribbon-tab-file):hover {
+  color: var(--rb-ink);
+  background: var(--rb-hover);
+}
+.ribbon-tabs .ribbon-tab.active {
+  background: transparent;
+  color: var(--rb-ink);
+}
+.ribbon-tabs .ribbon-tab.active::after {
+  bottom: -1px;
+  height: 2px;
+  border-radius: 2px;
+  background: currentColor;
+}
+.ribbon-tabs .ribbon-tab-file,
+.ribbon-tabs .autosave-toggle.on .autosave-knob {
+  background: var(--rb-action);
+  color: var(--rb-on-action);
+}
+.ribbon-tabs .ribbon-tab-file:is(:hover, .open) {
+  background: var(--rb-action-hover);
+}
+.ribbon-tabs .qa-btn {
+  color: var(--ribbon-icon);
+  border-radius: 7px;
+}
+.ribbon-tabs .ribbon-mode-btn {
+  background: transparent;
+  color: var(--rb-label);
+  border-color: transparent;
+}
+
+.ribbon-body .ribbon-sep {
+  margin-inline: 4px;
+  background: transparent;
+}
+.ribbon-body .rb-mini-sep {
+  background: var(--rb-line);
+}
+.ribbon-body :is(.rb-big, .rb-small, .rb-icon, .rb-big-icon) {
+  border-radius: 7px;
+}
+.ribbon-body :is(.rb-big, .rb-small):not(.active) {
+  color: var(--rb-label);
+}
+.ribbon-body .rb-big:not(.ai-entry):not(.active):not(:hover) .rb-big-icon,
+.ribbon-body .rb-small:not(.active):not(:hover) svg,
+.ribbon-body .rb-icon:not(.active):not(:hover):not(:disabled) {
+  opacity: 1;
+}
+.ribbon-body :is(.rb-big, .rb-small, .rb-icon):hover:not(:disabled),
+.ribbon-tabs :is(.qa-btn, .ribbon-mode-btn):hover:not(:disabled) {
+  background: var(--rb-hover);
+}
+/* Paint inside the button to keep fractional display scaling from changing
+   its hit area or moving the label on hover. */
+.ribbon:not(.ribbon-compact)
+  .ribbon-group:not(.rb-group-tight)
+  .rb-big:not(.rb-big-tight, .ai-entry, .active):hover:not(:disabled) {
+  position: relative;
+  isolation: isolate;
+  background: transparent;
+  color: var(--rb-ink);
+
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 4px 0;
+    z-index: -1;
+    border-radius: 7px;
+    background: var(--rb-hover);
+    pointer-events: none;
+  }
+}
+.ribbon-body .rb-big:hover:not(:disabled) .rb-big-icon {
+  background: transparent;
+}
+.ribbon-body :is(.rb-icon, .rb-small, .rb-big).active,
+.ribbon-tabs .ribbon-mode-btn:is(.on, .open),
+.ribbon-body .style-gallery-inline .style-card.active {
+  background: var(--rb-selected);
+  color: var(--rb-ink);
+  border-color: transparent;
+  box-shadow: none;
+}
+.ribbon-body .rb-select,
+.ribbon-body .rb-combo-caret {
+  border-color: var(--rb-line);
+}
+.ribbon-body :is(.rb-font-family, .rb-font-size) {
+  border-radius: 7px 0 0 7px;
+}
+.ribbon-body .rb-combo-caret {
+  border-radius: 0 7px 7px 0;
+}
+.ribbon-body .style-gallery-inline .style-card {
+  border-color: transparent;
+  border-radius: 8px;
+}
+.ribbon :is(button, input, select):focus-visible {
+  outline: 2px solid var(--rb-ring);
+  outline-offset: -2px;
+}

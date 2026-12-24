@@ -1,8 +1,8 @@
 {
-  "tag_name": "v0.12.64",
+  "tag_name": "v0.12.65",
   "target_commitish": "main",
-  "name": "Ocal Office v0.12.64",
-  "body": "Ocal Office for Windows now checks GitHub Releases directly, verifies downloads and restarts through Inno Setup. Includes a new app icon.",
+  "name": "Ocal Office v0.12.65",
+  "body": "## Ocal Office v0.12.65\n\n### What's New & Improved\n- **Updated App Icon & Installer Branding**: Refreshed app icons (`icon.ico`, `icon.icns`, `icon.png`, `installer_logo.bmp`, and SVG/PNG assets).\n- **UI & Glass Theme Polish**: Updated shell home, tab bar, settings, and Docs ribbon/AI glass styling.\n- **Account & Window Enhancements**: Updated Ocal account handling, about/auth windows, and title bar overlay.\n",
   "draft": false,
   "prerelease": false
 }

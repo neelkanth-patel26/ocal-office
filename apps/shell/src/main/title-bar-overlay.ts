@@ -13,6 +13,6 @@ import { tabStripHeight } from '../shared/tab-drag-geometry'
 export function tabStripOverlay(dark: boolean, uiScale = 1): TitleBarOverlay {
   const height = tabStripHeight(uiScale)
   return dark
-    ? { color: '#2a2a2a', symbolColor: '#e4e4e4', height }
-    : { color: '#ebebeb', symbolColor: '#454746', height }
+    ? { color: '#181818', symbolColor: '#e4e4e4', height }
+    : { color: '#ffffff', symbolColor: '#454746', height }
 }

@@ -6,13 +6,18 @@
   right: 20px;
   bottom: 20px;
   z-index: 60;
-  width: 320px;
+  width: min(340px, calc(100vw - 40px));
   padding: 16px 16px 14px;
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: 12px;
   box-shadow: var(--shadow-modal-strong);
   animation: star-prompt-in 0.25s ease-out;
+}
+
+/* Keep the invitation out of the way until the dialog closes. */
+.app-frame-content:has(.set-overlay, .modal-overlay) ~ .star-prompt {
+  display: none;
 }
 
 @keyframes star-prompt-in {
@@ -29,7 +34,7 @@
 .star-prompt-close {
   position: absolute;
   top: 10px;
-  right: 10px;
+  inset-inline-end: 10px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -48,6 +53,7 @@
 }
 
 .star-prompt-head {
+  padding-inline-end: 26px;
   display: flex;
   align-items: center;
   gap: 8px;
@@ -60,6 +66,7 @@
 }
 
 .star-prompt-title {
+  overflow-wrap: anywhere;
   margin: 0;
   font-size: 14px;
   font-weight: 600;
@@ -74,6 +81,7 @@
 }
 
 .star-prompt-actions {
+  flex-wrap: wrap;
   display: flex;
   align-items: center;
   gap: 8px;

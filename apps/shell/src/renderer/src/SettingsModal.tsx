@@ -2183,8 +2183,16 @@ export function SettingsModal({
             {section === 'account' && (
               <>
                 <h3 className="set-pane-title">{t('setSecAccount')}</h3>
-                <p className="set-pane-desc">{t('setAccountSub')}</p>
-                <Field label={t('setEmail')} value={loggedIn ? email : t('setNotLoggedIn')} />
+                <div className="set-identity">
+                  <span className="set-identity-icon">
+                    <SectionIcon id="account" />
+                  </span>
+                  <div>
+                    <strong>{loggedIn ? status?.name || email : t('setNotLoggedIn')}</strong>
+                    <p className="set-pane-desc">{t('setAccountSub')}</p>
+                  </div>
+                </div>
+                {loggedIn && status?.name && <Field label={t('setEmail')} value={email} />}
                 {loggedIn && status?.provider !== 'gns' && (
                   <Field
                     label={t('credits')}
@@ -2674,7 +2682,15 @@ export function SettingsModal({
             {section === 'about' && (
               <>
                 <h3 className="set-pane-title">{t('setSecAbout')}</h3>
-                <p className="set-pane-desc">{t('setAboutSub')}</p>
+                <div className="set-identity">
+                  <span className="set-identity-icon">
+                    <SectionIcon id="about" />
+                  </span>
+                  <div>
+                    <strong>Ocal Office</strong>
+                    <p className="set-pane-desc">{t('setAboutSub')}</p>
+                  </div>
+                </div>
                 <Field
                   label={t('versionLabel')}
                   value={

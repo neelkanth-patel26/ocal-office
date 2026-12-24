@@ -1,4 +1,4 @@
-import { ocalAccountStatus, startOcalLogin, logoutOcalAccount, hasOcalSession } from './ocal-account'
+import { ocalAccountPage, ocalAccountStatus, startOcalLogin, logoutOcalAccount, hasOcalSession } from './ocal-account'
 import { execSync } from 'node:child_process'
 import {
   existsSync,
@@ -40,6 +40,7 @@ import {
   onUiScaleChanged,
   readUiScale,
 } from './ui-scale'
+import officeIcon from '../../build/icon.png?asset'
 import menuDocxIcon1x from './assets/menu-docx.png?asset'
 import menuDocxIcon2x from './assets/menu-docx@2x.png?asset'
 import menuXlsxIcon1x from './assets/menu-xlsx.png?asset'
@@ -822,12 +823,6 @@ function initAnalytics(): void {
     // analytics must never block startup
   }
 }
-
-// ---- first-run onboarding ----
-const GENTEAM_URL = 'https://gamingnetworkstudio.vercel.app'
-
-// Account usage page opened from the account menu.
-const CREDIT_USAGE_URL = 'https://gamingnetworkstudio.vercel.app/ocal-office'
 
 // ---- "star us on GitHub" prompt (see star-prompt.ts for the rules) ----
 
@@ -4331,6 +4326,7 @@ function createShellWindow(): void {
     screen.getAllDisplays().map((display) => display.workArea),
   )
   const win = new BrowserWindow({
+    ...(process.platform !== 'darwin' ? { icon: officeIcon } : {}),
     width: restored?.width ?? SHELL_WINDOW_DEFAULT_WIDTH,
     height: restored?.height ?? SHELL_WINDOW_DEFAULT_HEIGHT,
     // x/y only when a saved position survived validation; omitting them keeps
@@ -6014,13 +6010,13 @@ function registerHomeIpc(): void {
   })
 
   ipcMain.handle(HOME_CHANNELS.openGenTeam, () => {
-    shell.openExternal(GENTEAM_URL).catch(() => {
+    shell.openExternal(ocalAccountPage('login')).catch(() => {
       // no browser handler available; nothing actionable for the user here
     })
   })
 
   ipcMain.handle(HOME_CHANNELS.openCreditUsage, () => {
-    shell.openExternal(CREDIT_USAGE_URL).catch(() => {
+    shell.openExternal(ocalAccountPage('account')).catch(() => {
       // no browser handler available; nothing actionable for the user here
     })
   })

@@ -1,35 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 1280" width="1024" height="1024">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="1024" height="1024">
   <title>Ocal Office</title>
-  <defs>
-    <linearGradient id="azure" x1="1030" y1="265" x2="687" y2="1020" gradientUnits="userSpaceOnUse">
-      <stop stop-color="#00b6ff"/>
-      <stop offset=".52" stop-color="#0076ff"/>
-      <stop offset=".86" stop-color="#0057ed"/>
-      <stop offset="1" stop-color="#002cae"/>
-    </linearGradient>
-    <linearGradient id="mint" x1="294" y1="198" x2="631" y2="738" gradientUnits="userSpaceOnUse">
-      <stop stop-color="#62f6ce"/>
-      <stop offset=".48" stop-color="#0be6bd"/>
-      <stop offset="1" stop-color="#00bdb8"/>
-    </linearGradient>
-    <linearGradient id="violet" x1="323" y1="866" x2="822" y2="1190" gradientUnits="userSpaceOnUse">
-      <stop stop-color="#321599"/>
-      <stop offset=".28" stop-color="#5623e6"/>
-      <stop offset="1" stop-color="#9939ff"/>
-    </linearGradient>
-    <linearGradient id="fold" x1="752" y1="258" x2="815" y2="367" gradientUnits="userSpaceOnUse">
-      <stop stop-color="#001854" stop-opacity=".83"/>
-      <stop offset="1" stop-color="#003a96" stop-opacity="0"/>
-    </linearGradient>
-    <clipPath id="ring">
-      <path clip-rule="evenodd" d="M504 105 Q640 25 776 105 L1048 265 Q1184 345 1184 505 V775 Q1184 935 1048 1015 L776 1175 Q640 1255 504 1175 L232 1015 Q96 935 96 775 V505 Q96 345 232 265 Z
-        M576 361 Q640 323 704 361 L844 444 Q908 482 908 556 V724 Q908 798 844 836 L704 919 Q640 957 576 919 L436 836 Q372 798 372 724 V556 Q372 482 436 444 Z"/>
-    </clipPath>
-  </defs>
-  <g clip-path="url(#ring)">
-    <path fill="url(#azure)" d="M0 0H1280V1280H0Z"/>
-    <path fill="url(#fold)" d="M0 0H1280V1280H0Z"/>
-    <path fill="url(#mint)" d="M0 0H1280V401L1048 265C880 166 758 241 576 361L436 444V836C363 793 165 963 264 1034L0 1100Z"/>
-    <path fill="url(#violet)" d="M436 836C363 793 165 963 264 1034L0 1100V1280H1280V879L1048 1015C912 1095 689 985 576 919Z"/>
-  </g>
+  <path fill="#4937F5" fill-rule="evenodd" d="M44 6H85Q89 6 92 9L119 36Q122 39 122 43V84A38 38 0 0 1 84 122H44A38 38 0 0 1 6 84V44A38 38 0 0 1 44 6ZM47 32A15 15 0 0 0 32 47V81A15 15 0 0 0 47 96H81A15 15 0 0 0 96 81V47A15 15 0 0 0 81 32Z"/>
+  <path fill="#09DBAC" d="M86 6.07Q89.4 6.4 92 9L119 36Q121.6 38.6 121.93 42H99A13 13 0 0 1 86 29Z"/>
 </svg>

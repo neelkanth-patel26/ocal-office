@@ -91,11 +91,22 @@ import { createElectronTransport } from './transport'
 import { useI18n, t as tModule, aiLangDirective, type StringKey } from '../i18n/locale'
 import { createFileNav, Markdown } from '@genoffice/ui'
 import { AiComposer, AiScopeQuote, AiTypingIndicator, type AiScopeQuoteData } from '@genoffice/ui'
-import { GensparkMark } from '../components/icons'
-import sendEnterOn from '../assets/send-enter-on.png'
-import sendEnterOff from '../assets/send-enter-off.png'
 import sendStop from '../assets/send-stop.png'
-import { IconNewChat, IconSidebarCollapse } from '../components/icons'
+import {
+  GensparkMark,
+  IconAddText,
+  IconBullets,
+  IconChart,
+  IconChevronRight,
+  IconDoc,
+  IconEditList,
+  IconGroupObjects,
+  IconNewChat,
+  IconPencil,
+  IconSend,
+  IconSidebarCollapse,
+  IconWand,
+} from '../components/icons'
 
 const jsonByDoc = new WeakMap<object, RedactableNode>()
 
@@ -216,17 +227,18 @@ const SCOPE_TEXT_MAX = 200
 
 /** clickable starter prompts for the empty state (fill the input, do not send) —
  * blank documents get generation starters, documents with content get edit starters */
-const DRAFT_STARTER_PROMPTS: StringKey[] = [
-  'aiStarterWeeklyReport',
-  'aiStarterLaunchPost',
-  'aiStarterEventOutline',
+type Starter = [StringKey, typeof IconDoc]
+const DRAFT_STARTER_PROMPTS: Starter[] = [
+  ['aiStarterWeeklyReport', IconChart],
+  ['aiStarterLaunchPost', IconPencil],
+  ['aiStarterEventOutline', IconBullets],
 ]
-const EDIT_STARTER_PROMPTS: StringKey[] = [
-  'aiStarterSummarize',
-  'aiStarterPolishAll',
-  'aiStarterContinue',
-  'aiStarterFillTemplate',
-  'aiStarterMindMap',
+const EDIT_STARTER_PROMPTS: Starter[] = [
+  ['aiStarterSummarize', IconDoc],
+  ['aiStarterPolishAll', IconWand],
+  ['aiStarterContinue', IconAddText],
+  ['aiStarterFillTemplate', IconEditList],
+  ['aiStarterMindMap', IconGroupObjects],
 ]
 
 /** resizable panel width: persisted, clamped so neither pane collapses */
@@ -1529,7 +1541,7 @@ export function AiPanel({
               {t(docEmpty ? 'aiEmptyDraftBody2' : 'aiEmptyBody2')}
             </div>
             <div className="ai-starter-list">
-              {(docEmpty ? DRAFT_STARTER_PROMPTS : EDIT_STARTER_PROMPTS).map((p) => (
+              {(docEmpty ? DRAFT_STARTER_PROMPTS : EDIT_STARTER_PROMPTS).map(([p, Icon]) => (
                 <button
                   key={p}
                   className="ai-starter"
@@ -1538,7 +1550,11 @@ export function AiPanel({
                     inputRef.current?.focus()
                   }}
                 >
-                  {t(p)}
+                  <span className="ai-starter-icon" aria-hidden="true">
+                    <Icon size={19} />
+                  </span>
+                  <span>{t(p)}</span>
+                  <IconChevronRight size={15} />
                 </button>
               ))}
             </div>
@@ -1949,8 +1965,7 @@ export function AiPanel({
           sendLabel={t('aiSend')}
           stopLabel={t('aiStop')}
           iconOnly
-          sendIconEnabled={<img src={sendEnterOn} alt="" aria-hidden />}
-          sendIconDisabled={<img src={sendEnterOff} alt="" aria-hidden />}
+          sendIconEnabled={<IconSend size={23} />}
           stopIcon={<img src={sendStop} alt="" aria-hidden />}
           textareaRef={inputRef}
           onChange={setInput}

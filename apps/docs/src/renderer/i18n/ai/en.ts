@@ -1,9 +1,9 @@
 import type { zh } from './zh'
 
 export const en = {
-  aiEmptyDraftTitle: 'Let AI draft this document for you',
-  aiEmptyDraftBody1: 'Describe the topic and key points, or paste reference material;',
-  aiEmptyDraftBody2: 'AI writes the first draft right onto the page.',
+  aiEmptyDraftTitle: 'What would you like to write?',
+  aiEmptyDraftBody1: 'Share a topic, key points, or reference notes.',
+  aiEmptyDraftBody2: 'Ocal AI will draft it on the page.',
   aiStarterSummarize: 'Summarize the key points of this document',
   aiStarterPolishAll: 'Polish the whole document for a more professional tone',
   aiStarterContinue: 'Continue writing from where the document leaves off',
@@ -67,9 +67,9 @@ export const en = {
   aiNewChatTitle: 'New chat',
   aiCollapseTitle: 'Collapse panel',
   aiHistorySep: '—— Earlier conversation ——',
-  aiEmptyTitle: 'Let AI help you write and edit',
-  aiEmptyBody1: 'Give an instruction or just ask a question;',
-  aiEmptyBody2: 'with text selected, rewrite commands apply to the selection.',
+  aiEmptyTitle: 'What would you like to change?',
+  aiEmptyBody1: 'Ask a question or describe an edit.',
+  aiEmptyBody2: 'Select text to rewrite just that part.',
   aiStarterWeeklyReport: 'Write a weekly project report for me',
   aiStarterLaunchPost: 'Draft a product launch announcement',
   aiStarterEventOutline: 'Outline an event plan',

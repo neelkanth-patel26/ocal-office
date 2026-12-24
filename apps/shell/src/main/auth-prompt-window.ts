@@ -1,4 +1,5 @@
 import { BrowserWindow, nativeTheme } from 'electron'
+import officeMark from '../../build/ocal-mark.svg?raw'
 
 let signInWin: BrowserWindow | null = null
 
@@ -58,8 +59,8 @@ export function showSignInPromptWindow(
   .hero {
     display: flex; align-items: center; gap: 14px; margin-top: 14px;
   }
-  .logo {
-    width: 48px; height: 48px; flex-shrink: 0; border-radius: 13px;
+  .hero > svg {
+    width: 48px; height: 48px; flex-shrink: 0;
   }
   h1 {
     margin: 0; font-size: 18px; font-weight: 700; letter-spacing: -0.02em;
@@ -94,11 +95,7 @@ export function showSignInPromptWindow(
       <button class="close-btn" id="closeBtn" title="Close">✕</button>
     </div>
     <div class="hero">
-      <svg class="logo" viewBox="0 0 240 240" fill="none" xmlns="http://www.w3.org/2000/svg">
-        <rect width="240" height="240" rx="56" fill="#2159DC"/>
-        <circle cx="120" cy="120" r="54" stroke="#FFFFFF" stroke-width="22"/>
-        <circle cx="120" cy="120" r="20" fill="#6CE1D2"/>
-      </svg>
+      ${officeMark}
       <div>
         <h1>Sign in to use Ocal AI</h1>
         <div class="sub">Connect your Gaming Network Studio account</div>

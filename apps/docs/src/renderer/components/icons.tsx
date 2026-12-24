@@ -2361,7 +2361,7 @@ export function IconClose(props: IconProps) {
 
 /** Genspark brand mark (rounded-square sparkle badge), inline so it renders
  * crisply at device resolution instead of going through <img> rasterization */
-export function GensparkMark({ size = 30 }: { size?: number }) {
+export function GensparkMark({ size = 30, bare = false }: { size?: number; bare?: boolean }) {
   return (
     <svg
       width={size}
@@ -2371,7 +2371,7 @@ export function GensparkMark({ size = 30 }: { size?: number }) {
       xmlns="http://www.w3.org/2000/svg"
       aria-hidden
     >
-      <rect x="2" y="2" width="20" height="20" rx="6" fill="#2159DC" />
+      {!bare && <rect x="2" y="2" width="20" height="20" rx="6" fill="#2159DC" />}
       <path
         d="M10.5 5.8 11.8 9.2l3.4 1.3-3.4 1.3-1.3 3.4-1.3-3.4-3.4-1.3 3.4-1.3 1.3-3.4Z"
         fill="#FFFFFF"

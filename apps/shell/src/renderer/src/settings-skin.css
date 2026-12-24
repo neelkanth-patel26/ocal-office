@@ -1,35 +1,35 @@
-/* Settings dialog skin, layered over settings.css.
-   Layout: a 1024px × 80vh dialog, a 200px sidebar on a slightly lifted surface,
-   and a 624px content column centred in the pane. Type: regular-weight labels,
-   semibold titles and section headings, muted one-line descriptions. Chrome:
-   hairline grey cards with divided rows and filled grey pill controls.
-   Every colour derives from the theme tokens (CLAUDE.md theming rules), so
-   light, dark and system themes all follow. */
-
+/* Settings shares the launcher's ice palette in explicit and system themes. */
+.set-overlay {
+  --st-overlay: light-dark(#00000040, #00000099);
+  background: var(--st-overlay);
+}
 .set-dialog {
-  --st-bg: var(--surface);
-  --st-side: color-mix(in srgb, var(--text-primary) 4%, var(--surface));
-  --st-line: color-mix(in srgb, var(--text-primary) 13%, var(--surface));
-  --st-text: color-mix(in srgb, var(--text-primary) 92%, var(--surface));
-  --st-muted: color-mix(in srgb, var(--text-primary) 60%, var(--surface));
-  --st-hover: color-mix(in srgb, var(--text-primary) 6%, transparent);
-  --st-seg: color-mix(in srgb, var(--text-primary) 4%, var(--surface));
-  --st-seg-on: color-mix(in srgb, var(--text-primary) 16%, var(--surface));
-  --st-pill: color-mix(in srgb, var(--text-primary) 11%, var(--surface));
-  --st-pill-hover: color-mix(in srgb, var(--text-primary) 16%, var(--surface));
-  --st-nav-on: color-mix(in srgb, var(--text-primary) 11%, var(--surface));
-  --st-field: color-mix(in srgb, var(--text-primary) 4%, var(--surface));
-  --st-knob-off: color-mix(in srgb, var(--text-primary) 24%, var(--surface));
+  --st-bg: light-dark(#ffffff, #212121);
+  --st-side: var(--ice-panel);
+  --st-line: light-dark(#e7e7e7, #ffffff24);
+  --st-text: var(--text-primary);
+  --st-muted: var(--text-secondary);
+  --st-hover: light-dark(#f3f3f3, #404040);
+  --st-seg: var(--ice-panel);
+  --st-seg-on: var(--ice-selection);
+  --st-pill: light-dark(#f1f1f1, #414141);
+  --st-pill-hover: light-dark(#e5e5e5, #505050);
+  --st-nav-on: linear-gradient(125deg, var(--ice-highlight), var(--ice-action));
+  --st-field: light-dark(#ffffffeb, #141414cc);
+  --st-card: light-dark(#ffffffad, #292929cc);
+  --st-knob-off: light-dark(#858585, #656565);
   --st-tint: color-mix(in srgb, var(--accent) 16%, transparent);
-  --st-r: 12px;
+  --st-r: 15px;
 
   position: relative;
   width: min(1024px, calc(100vw - 48px));
   height: min(80vh, 820px);
   min-height: min(520px, 90vh);
-  border: 1px solid var(--st-line);
-  border-radius: 16px;
-  background: var(--st-bg);
+  border: 1px solid var(--ice-edge);
+  border-radius: 22px;
+  backdrop-filter: var(--ice-blur);
+  background: linear-gradient(var(--st-wash), var(--st-wash)), var(--ice-wallpaper);
+  --st-wash: color-mix(in srgb, var(--st-bg) 56%, transparent);
   color: var(--st-text);
   box-shadow: var(--shadow-modal-strong);
 }
@@ -55,7 +55,8 @@
 .set-dialog .set-close {
   width: 30px;
   height: 30px;
-  border-radius: 8px;
+  border-radius: 50%;
+  background: var(--st-card);
   color: var(--st-muted);
 }
 .set-dialog .set-close:hover {
@@ -66,39 +67,45 @@
 /* ── sidebar ── */
 .set-dialog .set-nav {
   position: relative;
-  width: 200px;
-  padding: 16px 8px 8px;
-  gap: 2px;
+  width: 216px;
+  padding: 24px 12px 12px;
+  overflow-y: auto;
+  border-inline-end: 1px solid var(--ice-edge);
+  gap: 5px;
   background: var(--st-side);
 }
 .set-dialog .set-nav-label {
-  padding: 0 8px 6px;
-  font-size: 13px;
-  color: var(--st-muted);
+  padding: 0 10px 14px;
+  font-size: 21px;
+  font-weight: 650;
+  letter-spacing: -0.025em;
 }
 .set-dialog .set-nav > .set-nav-item {
   position: relative;
   z-index: 1;
   gap: 10px;
-  min-height: 28px;
-  padding: 4px 8px;
-  border-radius: 6px;
-  font-size: 14.5px;
+  min-height: 39px;
+  flex-shrink: 0;
+  padding: 7px 10px;
+  border-radius: 11px;
+  font-size: 13.5px;
   font-weight: 400;
   line-height: 20px;
   color: var(--st-text);
 }
 .set-dialog .set-nav > .set-nav-item svg {
-  width: 15px;
-  height: 15px;
+  width: 17px;
+  height: 17px;
+  flex-shrink: 0;
   color: var(--st-muted);
 }
 .set-dialog .set-nav > .set-nav-item.active {
   background: none;
-  font-weight: 400;
+  color: var(--accent-text);
+  font-weight: 600;
 }
 .set-dialog .set-nav > .set-nav-item.active svg {
-  color: var(--text-primary);
+  color: inherit;
 }
 .set-dialog .set-nav > .set-nav-item:hover:not(.active) {
   background: var(--st-hover);
@@ -107,19 +114,21 @@
   outline: none;
 }
 .set-dialog .set-nav > .set-nav-item:focus-visible {
-  box-shadow: inset 0 0 0 1px var(--st-line);
+  outline: 2px solid var(--ice-ink);
+  outline-offset: 2px;
 }
 .set-dialog .set-nav > .fx-indicator {
-  border-radius: 6px;
+  border-radius: 11px;
+  box-shadow: 0 4px 12px var(--ice-shadow);
   background: var(--st-nav-on);
 }
 .set-nav-account {
   display: flex;
   align-items: center;
   gap: 10px;
-  width: calc(100% + 16px);
-  margin: auto -8px -8px;
-  padding: 14px 16px;
+  width: 100%;
+  margin-top: auto;
+  padding: 14px 6px 6px;
   border: 0;
   border-top: 1px solid var(--st-line);
   background: none;
@@ -164,15 +173,48 @@
   white-space: nowrap;
 }
 
-/* ── content column: 624px centred in the pane ── */
+/* Profile and application summaries */
+.set-identity {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  margin: 20px 0 0;
+  padding: 24px;
+  border: 1px solid var(--ice-edge);
+  border-radius: 18px;
+  background: linear-gradient(105deg, var(--st-bg) 35%, var(--ice-panel)), var(--ice-wallpaper);
+  box-shadow: var(--ice-elevation);
+  overflow-wrap: anywhere;
+}
+.set-identity strong {
+  font-size: 18px;
+  font-weight: 600;
+}
+.set-identity-icon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 54px;
+  height: 54px;
+  border-radius: 17px;
+  background: var(--st-nav-on);
+  color: var(--accent-text);
+  box-shadow: 0 5px 14px var(--ice-shadow);
+}
+.set-identity-icon svg {
+  width: 28px;
+  height: 28px;
+}
+
 .set-dialog .set-pane {
-  padding: 0 max(32px, calc((100cqw - 200px - 624px) / 2)) 40px;
+  padding: 0 max(28px, calc((100cqw - 216px - 676px) / 2)) 40px;
+  scroll-padding-top: 82px;
   scrollbar-width: thin;
   scrollbar-color: var(--st-line) transparent;
 }
 .set-dialog .set-pane-title {
   margin: 26px 0 0;
-  font-size: 22px;
+  font-size: 25px;
   font-weight: 600;
   line-height: 30px;
   letter-spacing: -0.01em;
@@ -180,9 +222,10 @@
 }
 .set-dialog .set-pane-head {
   margin: 0;
-  padding: 26px 0 0;
+  padding: 24px 0 10px;
   border-bottom: 0;
-  background: var(--st-bg);
+  background: color-mix(in srgb, var(--st-bg) 85%, transparent);
+  backdrop-filter: var(--ice-blur);
 }
 .set-dialog .set-pane-head .set-pane-title {
   margin: 0;
@@ -190,7 +233,7 @@
 .set-pane-desc,
 .set-dialog .set-pane-title + .set-intg-lead {
   margin: 4px 0 0;
-  font-size: 14.5px;
+  font-size: 13.5px;
   line-height: 20px;
   color: var(--st-muted);
 }
@@ -209,10 +252,25 @@
 }
 
 /* ── cards: consecutive rows form one hairline card with divided rows ── */
+.set-dialog
+  :is(.set-config-block, .set-intg-row, .set-intg-option, .set-intg-details, .set-skill-card),
+.set-dialog .set-pane[data-section='aiMedia'] > section,
 .set-dialog .set-pane > .set-field {
-  min-height: 46px;
+  background: var(--st-card);
+}
+.set-dialog .set-pane[data-section='aiMedia'] > section {
+  padding: 0 16px 6px;
+  margin-top: 16px;
+  border: 1px solid var(--st-line);
+  border-radius: var(--st-r);
+}
+.set-dialog .set-pane[data-section='aiMedia'] .set-pane-subhead {
+  margin-top: 14px;
+}
+.set-dialog .set-pane > .set-field {
+  min-height: 56px;
   margin: 0;
-  padding: 10px 13px;
+  padding: 12px 16px;
   gap: 16px;
   border: 1px solid var(--st-line);
   border-top-width: 0;
@@ -228,7 +286,10 @@
   border-bottom-left-radius: var(--st-r);
   border-bottom-right-radius: var(--st-r);
 }
-.set-dialog .set-pane > :is(.set-pane-title, .set-pane-desc, .set-pane-head) + .set-field,
+.set-dialog
+  .set-pane
+  > :is(.set-pane-title, .set-pane-desc, .set-pane-head, .set-identity)
+  + .set-field,
 .set-dialog .set-pane > .set-field-desc + .set-field {
   margin-top: 20px;
 }
@@ -282,12 +343,23 @@
   color: var(--st-muted);
 }
 
+.set-dialog .set-pane[data-section='account'] .set-pane-footer {
+  margin-top: 0;
+}
+.set-dialog .set-pane[data-section='skills'] :is(.set-intg-head, .set-intg-actions) {
+  flex-wrap: wrap;
+  max-width: 100%;
+}
+.set-dialog .set-pane[data-section='skills'] .set-intg-head {
+  margin: 18px 0 8px;
+}
+
 /* ── pills ── */
 .set-dialog .set-btn {
-  height: 28px;
+  height: 32px;
   padding: 0 12px;
   border: 0;
-  border-radius: 999px;
+  border-radius: 10px;
   background: var(--st-pill);
   color: var(--text-primary);
   font-size: 14px;
@@ -297,23 +369,24 @@
   background: var(--st-pill-hover);
 }
 .set-dialog .set-btn.primary {
-  background: var(--accent);
+  background: var(--st-nav-on);
   color: var(--accent-text);
 }
 .set-dialog .set-btn.primary:hover:not(:disabled) {
-  background: var(--accent-hover, var(--accent));
+  background: var(--ice-action);
 }
 .set-dialog .set-btn.danger {
+  background: var(--danger-bg);
   color: var(--danger);
 }
 .set-dialog .set-select-wrap,
 .set-dialog .set-dd .gs-dd-btn {
   min-width: 120px;
-  min-height: 28px;
+  min-height: 32px;
   justify-content: space-between;
   padding: 0 12px;
   border: 0;
-  border-radius: 999px;
+  border-radius: 10px;
   background: var(--st-pill);
   font-size: 14px;
   color: var(--text-primary);
@@ -344,6 +417,10 @@
 .set-dialog .set-switch::after {
   background: var(--accent-text);
   box-shadow: 0 1px 2px color-mix(in srgb, var(--text-primary) 25%, transparent);
+}
+.set-dialog .set-switch[aria-checked='true']::after {
+  --switch-thumb: light-dark(#ffffff, #222222);
+  background: var(--switch-thumb);
 }
 .set-dialog .set-switch[aria-checked='true'] {
   background: var(--accent);
@@ -377,7 +454,7 @@
   padding: 18px 20px;
   border: 1px solid var(--st-line);
   border-radius: 14px;
-  background: radial-gradient(120% 140% at 0% 0%, var(--st-tint), transparent 60%);
+  background: radial-gradient(120% 140% at 0% 0%, var(--st-tint), transparent 60%), var(--st-card);
 }
 .set-dialog .set-intg-hero-title {
   font-size: 16px;
@@ -390,7 +467,7 @@
 .set-dialog .set-intg-row,
 .set-dialog .set-intg-option {
   margin-bottom: 8px;
-  padding: 10px 13px;
+  padding: 12px 16px;
   border: 1px solid var(--st-line);
   border-radius: var(--st-r);
 }
@@ -610,4 +687,42 @@
 }
 .skill-detail-spacer {
   flex: 1;
+}
+
+@container (max-width: 920px) {
+  .set-dialog .set-pane-head {
+    padding-inline-end: 28px;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .set-dialog .set-pane-actions {
+    flex: 1 0 auto;
+    max-width: 100%;
+    flex-wrap: wrap;
+  }
+}
+@container (max-width: 800px) {
+  .set-dialog .set-nav {
+    width: 185px;
+    padding-inline: 8px;
+  }
+  .set-dialog .set-pane {
+    padding-inline: 18px;
+  }
+  .set-dialog .set-pane > .set-field,
+  .set-dialog .set-pane-footer {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .set-dialog .set-field-label {
+    flex-shrink: 1;
+    white-space: normal;
+  }
+  .set-dialog .set-field-text {
+    min-width: min(145px, 100%);
+  }
+  .set-identity {
+    padding: 16px;
+    gap: 12px;
+  }
 }

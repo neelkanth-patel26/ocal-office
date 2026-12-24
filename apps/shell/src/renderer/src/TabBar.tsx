@@ -585,7 +585,6 @@ export function TabBar() {
                 strip.setPointerCapture(event.pointerId)
               }}
             >
-              {/* highlight plate behind the content — hover capsule / active white body */}
               <span className="tab-plate" aria-hidden="true" />
               <span className="tab-icon">
                 {tab.kind === 'markdown' &&

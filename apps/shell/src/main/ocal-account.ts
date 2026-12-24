@@ -4,11 +4,16 @@ import { join } from 'node:path'
 import type { AccountLoginEvent, AccountStatus } from '../shared/home-api'
 
 export function ocalAccountOrigin(): string {
-  const url = new URL(process.env.OCAL_ACCOUNT_URL || 'https://gamingnetworkstudio.vercel.app')
+  const url = new URL(process.env.OCAL_ACCOUNT_URL || 'https://www.gamingnetworkstudio.com')
   if (url.protocol !== 'https:' && !(url.protocol === 'http:' && ['localhost', '127.0.0.1'].includes(url.hostname))) throw new Error('Account URL must use HTTPS')
   if (url.username || url.password || url.pathname !== '/' || url.search || url.hash) throw new Error('Account URL must be an origin')
   return url.origin
 }
+
+export function ocalAccountPage(page: 'login' | 'account' | 'connect'): string {
+  return `${ocalAccountOrigin()}/ocal-office/${page}`
+}
+
 const authPath = () => join(app.getPath('userData'), 'ocal-account.enc')
 type StoredAccount = { token: string; origin: string; expiresAt: number }
 function load(): StoredAccount | null {
@@ -64,7 +69,7 @@ export function startOcalLogin(send: (event: AccountLoginEvent) => void): boolea
       const start = await api('device-start', {})
       if (run !== generation) return
       if (typeof start.device_code !== 'string' || !/^[A-Za-z0-9_-]{43}$/.test(start.device_code) || typeof start.user_code !== 'string' || !/^[A-F0-9]{4}-[A-F0-9]{4}$/.test(start.user_code)) throw new Error('Invalid device challenge')
-      const url = `${ocalAccountOrigin()}/ocal-office/connect?code=${start.user_code}`
+      const url = `${ocalAccountPage('connect')}?code=${start.user_code}`
       send({ phase: 'url', url, expiresInSec: 300 })
       const deadline = Date.now() + 300000
       while (run === generation && Date.now() < deadline) {

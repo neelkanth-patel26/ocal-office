@@ -3079,12 +3079,14 @@ function RibbonInner({
                 <div className="ribbon-group" data-tight="1000">
               <div className="ribbon-group-items">
                 <button
-                  className={`rb-big ai-entry ${aiEntry.pressed ? 'active' : ''}`}
+                  className={`rb-big ai-entry ai-toggle ${aiEntry.pressed ? 'active' : ''}`}
+                  aria-pressed={aiEntry.pressed}
+                  aria-label="Ocal AI"
                   data-tip={t(aiEntry.control.tip)}
                   onClick={aiEntry.run}
                 >
                   <span className="rb-big-icon">
-                    <GensparkMark size={26} />
+                    <GensparkMark size={28} bare />
                   </span>
                   <span>Ocal AI</span>
                 </button>

@@ -1,4 +1,5 @@
 import { BrowserWindow, nativeTheme } from 'electron'
+import officeMark from '../../build/ocal-mark.svg?raw'
 
 let aboutWin: BrowserWindow | null = null
 
@@ -56,8 +57,8 @@ export function showAboutWindow(
     display: flex; flex-direction: column; align-items: center; text-align: center;
     margin-top: 2px;
   }
-  .logo {
-    width: 58px; height: 58px; border-radius: 15px;
+  .hero > svg {
+    width: 58px; height: 58px;
     margin-bottom: 14px;
   }
   h1 {
@@ -95,11 +96,7 @@ export function showAboutWindow(
       <button class="close-btn" id="closeBtn" title="Close">✕</button>
     </div>
     <div class="hero">
-      <svg class="logo" viewBox="0 0 240 240" fill="none" xmlns="http://www.w3.org/2000/svg">
-        <rect width="240" height="240" rx="56" fill="#2159DC"/>
-        <circle cx="120" cy="120" r="54" stroke="#FFFFFF" stroke-width="22"/>
-        <circle cx="120" cy="120" r="20" fill="#6CE1D2"/>
-      </svg>
+      ${officeMark}
       <h1>Ocal Office</h1>
       <div class="ver-pill">Version ${safeVersion}</div>
     </div>
