@@ -22,6 +22,16 @@ The desktop product is Ocal Office, by Gaming Network Studio. Its application ID
 
 AI features require configuring a supported provider in Settings. Genspark sign-in and upstream help/community links still point to the original services. Update publishing, analytics, and font CDN endpoints are not configured by default in source builds; configure your own release infrastructure before distribution. Existing upstream CI and Linux distribution recipes are retained for reference and need a separate release setup for this fork.
 
-## Attribution and license
+## License
 
-Derived from GenOffice, copyright 2026 Mainfunc, Inc., under Apache-2.0. Gaming Network Studio's modifications include product branding and application/profile identity. Original copyright notices and third-party licenses are retained in LICENSE and NOTICE. The original project documentation is in [README.upstream.md](README.upstream.md).
+Copyright © 2026 Gaming Network Studio. **All Rights Reserved.**
+
+This repository is **source-available / proprietary**, not open source:
+
+| Can View Code? | Can Modify? | Can Sell? | True "Open Source"? |
+| :---: | :---: | :---: | :---: |
+| **Yes** | **No** | **No** | **No** |
+
+You may view the source code for personal, educational, or evaluation purposes, but you may not modify, redistribute, or sell the software or its source code without prior written permission from Gaming Network Studio. See [LICENSE](LICENSE) for full terms.
+
+Third-party notices and original upstream attributions are retained in [NOTICE](NOTICE) and [README.upstream.md](README.upstream.md).
