@@ -1,24 +1,14 @@
-/* First-run onboarding: full-window overlay above the home screen.
- * Layout follows the design spec: 540×420 white
- * card, left-aligned content column, slide-2 credits offer panel, and a
- * dots-left / Skip-Back-Next-right footer. Genspark tokens: black pill primary,
- * gray ramp, brand blue #0f7fff only on the credits line. */
-
 .onb-overlay {
-  /* Genspark tokens, scoped to the overlay (home.css keeps its own --accent) */
-  --onb-font-sans:
-    'Arial', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue',
-    sans-serif;
-  --onb-btn-primary: #232425;
-  --onb-btn-primary-hover: #393a3b;
-  --onb-btn-primary-text: #fff;
-  --onb-brand: #0f7fff;
+  --onb-font-sans: var(--ocal-font);
+  --onb-btn-primary: var(--ocal-action);
+  --onb-btn-primary-hover: var(--ocal-strong);
+  --onb-btn-primary-text: white;
+  --onb-brand: var(--ocal-ink);
   --onb-text-primary: #232425;
   --onb-text-secondary: #606366;
   --onb-text-tertiary: #909499;
   --onb-bg-subtle: #f6f7f8;
-  /* offer panel: a whisper of the brand blue instead of neutral gray */
-  --onb-bg-panel: #f0f7ff;
+  --onb-bg-panel: var(--ocal-tint);
   --onb-border-default: #eaeaea;
   --onb-border-strong: #d0d3d8;
   /* outline-CTA seat (shared by the GenTeam join and GitHub star buttons) */
@@ -50,7 +40,7 @@
   min-height: 420px;
   max-width: calc(100vw - 48px);
   max-height: calc(100vh - 48px);
-  border-radius: 20px;
+  border-radius: 28px;
   background: #fff;
   box-shadow:
     0 24px 64px rgba(35, 36, 37, 0.22),
@@ -419,14 +409,11 @@
 /* ── Dark mode onboarding overrides ──────────────────────── */
 
 [data-theme='dark'] .onb-overlay {
-  --onb-btn-primary: #e4e4e4;
-  --onb-btn-primary-hover: #ccc;
-  --onb-btn-primary-text: #1a1a1a;
   --onb-text-primary: #e4e4e4;
   --onb-text-secondary: #a0a0a0;
   --onb-text-tertiary: #777;
   --onb-bg-subtle: #333;
-  --onb-bg-panel: #1a2a3a;
+  --onb-bg-panel: var(--ocal-tint);
   --onb-border-default: #444;
   --onb-border-strong: #555;
 }
@@ -445,14 +432,11 @@
 
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme='light']):not([data-theme='dark']) .onb-overlay {
-    --onb-btn-primary: #e4e4e4;
-    --onb-btn-primary-hover: #ccc;
-    --onb-btn-primary-text: #1a1a1a;
     --onb-text-primary: #e4e4e4;
     --onb-text-secondary: #a0a0a0;
     --onb-text-tertiary: #777;
     --onb-bg-subtle: #333;
-    --onb-bg-panel: #1a2a3a;
+    --onb-bg-panel: var(--ocal-tint);
     --onb-border-default: #444;
     --onb-border-strong: #555;
   }

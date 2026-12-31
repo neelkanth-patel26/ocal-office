@@ -10406,13 +10406,6 @@ body.docs-crop-active
   background: var(--hover);
 }
 
-.ai-rail-text {
-  writing-mode: vertical-rl;
-  font-size: 12px;
-  letter-spacing: 2px;
-  color: var(--text-dim);
-}
-
 .ai-chat {
   flex: 1;
   overflow-y: auto;

@@ -1443,7 +1443,6 @@ export function AiPanel({
         onClick={onExpand}
       >
         <GensparkMark size={22} />
-        <span className="ai-rail-text">{t('appExpandAiPanel')}</span>
       </button>
     )
   }

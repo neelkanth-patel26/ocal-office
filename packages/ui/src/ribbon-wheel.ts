@@ -13,12 +13,14 @@ function scrollsItself(target: Element, ribbon: Element): boolean {
 /// mouse's vertical wheel over it scrolls it horizontally. Trackpads scroll it
 /// natively, and Ctrl/⌘ + wheel keeps zooming.
 export function scrollRibbonOnWheel(event: WheelEvent): void {
-  if (event.ctrlKey || event.metaKey) return
+  if (event.defaultPrevented || event.ctrlKey || event.metaKey || event.shiftKey) return
   if (Math.abs(event.deltaY) <= Math.abs(event.deltaX)) return
   const target = event.target as Element | null
-  const ribbon = target?.closest?.('[data-ribbon-body]')
+  const ribbon = target?.closest?.('[data-ribbon-body], .ribbon-tab-scroller')
   if (!target || !ribbon || ribbon.scrollWidth <= ribbon.clientWidth) return
   if (scrollsItself(target, ribbon)) return
   event.preventDefault()
-  ribbon.scrollLeft += event.deltaY
+  const unit = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? ribbon.clientWidth : 1
+  const direction = ribbon.matches?.(':dir(rtl)') ? -1 : 1
+  ribbon.scrollLeft += direction * event.deltaY * unit
 }

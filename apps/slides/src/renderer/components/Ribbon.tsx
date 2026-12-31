@@ -29,6 +29,7 @@ import type {
 import type { ChartStyleInfo } from '@genoffice/pptx-render'
 import {
   useDismissablePopover,
+  RibbonTabStrip,
   useRibbonCollapse,
   ColorPicker,
   Dropdown,
@@ -1611,14 +1612,6 @@ export function Ribbon({
     expandFull: t('ribbonExpand'),
   })
   const bodyRef = useRef<HTMLDivElement | null>(null)
-  // a window narrower than the tab row scrolls it: keep the shown tab in view
-  const tabScrollRef = useRef<HTMLDivElement | null>(null)
-  const contextTabKey = contextTabs.join(',')
-  useLayoutEffect(() => {
-    tabScrollRef.current
-      ?.querySelector('.ribbon-tab.active')
-      ?.scrollIntoView({ block: 'nearest', inline: 'nearest' })
-  }, [tab, contextTabKey])
   const inlineWidthsRef = useRef(new Map<string, number>())
   const collapsedWidthsRef = useRef(new Map<string, number>())
   useLayoutEffect(() => {
@@ -2516,7 +2509,7 @@ export function Ribbon({
           />
         </label>
         <span className="qa-sep" aria-hidden="true" />
-        <div className="ribbon-tab-scroller" ref={tabScrollRef}>
+        <RibbonTabStrip>
           {TABS.filter((tb) => tb !== 'file').map((tb) => (
             <button
               key={tb}
@@ -2547,7 +2540,7 @@ export function Ribbon({
               {t(TAB_LABEL[ctxTab])}
             </button>
           ))}
-        </div>
+        </RibbonTabStrip>
         <span className="ribbon-tabs-spacer" />
       </div>
 

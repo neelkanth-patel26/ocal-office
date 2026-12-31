@@ -6,12 +6,12 @@ import { TAB_STRIP_HEIGHT, tabStripHeight } from '../src/shared/tab-drag-geometr
 describe('tabStripOverlay', () => {
   it('matches the tab strip band in both themes and its unscaled height', () => {
     expect(tabStripOverlay(false)).toEqual({
-      color: '#ffffff',
+      color: '#ededf0',
       symbolColor: '#454746',
       height: TAB_STRIP_HEIGHT,
     })
     expect(tabStripOverlay(true)).toEqual({
-      color: '#181818',
+      color: '#18181b',
       symbolColor: '#e4e4e4',
       height: TAB_STRIP_HEIGHT,
     })

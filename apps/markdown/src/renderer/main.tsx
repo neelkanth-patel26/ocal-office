@@ -19,6 +19,7 @@ import '@genoffice/ui/image-viewer.css'
 import 'katex/dist/katex.min.css'
 import './styles.css'
 import './markdown-themes.css'
+import '@genoffice/ui/ocal.css'
 import { applyAiPanelPrefs, installScreenTips } from '@genoffice/ui'
 import type { MarkdownTheme } from '../shared/markdown-theme'
 

@@ -17,6 +17,8 @@ import type {
   PdfDefaultZoom,
 } from '../../shared/home-api'
 import {
+  UI_ACCENTS,
+  type UiAccent,
   AUTHOR_NAME_MAX,
   CSV_IMPORT_DEFAULT_LIMIT_MB,
   CSV_IMPORT_LIMIT_CHOICES_MB,
@@ -372,8 +374,8 @@ const PROVIDER_KEY_URLS: Record<string, string> = {
 
 /** AI model pane: provider / model / key / base URL, saved to userData/ai-settings.json */
 function AiModelPane({ t }: { t: TFunc }) {
-  const [catalog, setCatalog] = useState<AiCatalogEntry[]>(
-    () => (window.aiOffice.getAiProviders?.() ?? []).filter((p) => p.id !== 'genspark'),
+  const [catalog, setCatalog] = useState<AiCatalogEntry[]>(() =>
+    (window.aiOffice.getAiProviders?.() ?? []).filter((p) => p.id !== 'genspark'),
   )
   const [settings, setSettings] = useState<AiSettings | null>(null)
   const [dirty, setDirty] = useState(false)
@@ -414,7 +416,9 @@ function AiModelPane({ t }: { t: TFunc }) {
         setTestResult(null)
         setSaved(false)
         if (s.provider === 'genspark') {
-          const fallbackProvider = (window.aiOffice.getAiProviders?.() ?? []).find((p) => p.id !== 'genspark')?.id ?? 'anthropic'
+          const fallbackProvider =
+            (window.aiOffice.getAiProviders?.() ?? []).find((p) => p.id !== 'genspark')?.id ??
+            'anthropic'
           s = { ...s, provider: fallbackProvider, gskToolsEnabled: false }
         }
         setSettings(s)
@@ -880,7 +884,11 @@ function AiModelPane({ t }: { t: TFunc }) {
                         target="_blank"
                         rel="noreferrer"
                         className="set-link"
-                        style={{ color: 'var(--accent)', fontWeight: 500, textDecoration: 'underline' }}
+                        style={{
+                          color: 'var(--accent)',
+                          fontWeight: 500,
+                          textDecoration: 'underline',
+                        }}
                         onClick={(e) => {
                           e.preventDefault()
                           void window.aiOffice.openExternal?.(PROVIDER_KEY_URLS[provider])
@@ -1200,11 +1208,11 @@ function AiMediaPane({
   onFileSearchChange?: () => void
   focusBlock?: TestedBlock
 }) {
-  const [mediaCatalog] = useState<AiMediaProviderMeta[]>(
-    () => (window.aiOffice.getAiMediaProviders?.() ?? []).filter((p) => p.id !== 'genspark'),
+  const [mediaCatalog] = useState<AiMediaProviderMeta[]>(() =>
+    (window.aiOffice.getAiMediaProviders?.() ?? []).filter((p) => p.id !== 'genspark'),
   )
-  const [searchCatalog] = useState<AiSearchProviderMeta[]>(
-    () => (window.aiOffice.getAiSearchProviders?.() ?? []).filter((p) => p.id !== 'genspark'),
+  const [searchCatalog] = useState<AiSearchProviderMeta[]>(() =>
+    (window.aiOffice.getAiSearchProviders?.() ?? []).filter((p) => p.id !== 'genspark'),
   )
   const [settings, setSettings] = useState<AiSettings | null>(null)
   const [fileSearch, setFileSearchState] = useState<FileSearchSettings | null>(null)
@@ -1235,18 +1243,33 @@ function AiMediaPane({
         setSaved(false)
         if (s.media || s.search) {
           const modelMeta = mediaCatalog.find((m) => m.id === (s.provider as string))
-          const imageFallback = (modelMeta?.imageProtocol ? modelMeta.id : undefined) ?? mediaCatalog[0]?.id ?? 'openai'
-          const analysisFallback = (modelMeta?.analysisProtocol ? modelMeta.id : undefined) ?? mediaCatalog[0]?.id ?? 'openai'
-          const videoFallback = (modelMeta?.videoAnalysis ? modelMeta.id : undefined) ?? mediaCatalog.find((m) => m.videoAnalysis)?.id ?? 'gemini'
-          const searchFallback = searchCatalog.find((m) => m.id === 'parallel')?.id ?? searchCatalog[0]?.id ?? 'parallel'
+          const imageFallback =
+            (modelMeta?.imageProtocol ? modelMeta.id : undefined) ?? mediaCatalog[0]?.id ?? 'openai'
+          const analysisFallback =
+            (modelMeta?.analysisProtocol ? modelMeta.id : undefined) ??
+            mediaCatalog[0]?.id ??
+            'openai'
+          const videoFallback =
+            (modelMeta?.videoAnalysis ? modelMeta.id : undefined) ??
+            mediaCatalog.find((m) => m.videoAnalysis)?.id ??
+            'gemini'
+          const searchFallback =
+            searchCatalog.find((m) => m.id === 'parallel')?.id ?? searchCatalog[0]?.id ?? 'parallel'
           s = {
             ...s,
             media: s.media
               ? {
                   ...s.media,
-                  imageProvider: s.media.imageProvider === 'genspark' ? imageFallback : s.media.imageProvider,
-                  analysisProvider: s.media.analysisProvider === 'genspark' ? analysisFallback : s.media.analysisProvider,
-                  videoAnalysisProvider: s.media.videoAnalysisProvider === 'genspark' ? videoFallback : s.media.videoAnalysisProvider,
+                  imageProvider:
+                    s.media.imageProvider === 'genspark' ? imageFallback : s.media.imageProvider,
+                  analysisProvider:
+                    s.media.analysisProvider === 'genspark'
+                      ? analysisFallback
+                      : s.media.analysisProvider,
+                  videoAnalysisProvider:
+                    s.media.videoAnalysisProvider === 'genspark'
+                      ? videoFallback
+                      : s.media.videoAnalysisProvider,
                 }
               : s.media,
             search: s.search
@@ -1305,7 +1328,9 @@ function AiMediaPane({
       apiKey: stored?.apiKey || fallbackApiKey,
       imageModel: stored?.imageModel ?? meta?.defaultImageModel ?? '',
       analysisModel: stored?.analysisModel ?? meta?.defaultAnalysisModel ?? '',
-      ...(stored?.baseUrl || fallbackBaseUrl ? { baseUrl: stored?.baseUrl || fallbackBaseUrl } : {}),
+      ...(stored?.baseUrl || fallbackBaseUrl
+        ? { baseUrl: stored?.baseUrl || fallbackBaseUrl }
+        : {}),
     }
   }
   const updateMediaConfig = (
@@ -1808,7 +1833,10 @@ function formatAiTestError(raw: string | undefined, fallback: string): string {
   const jsonStart = raw.indexOf('{')
   if (jsonStart !== -1) {
     try {
-      const parsed = JSON.parse(raw.slice(jsonStart)) as { error?: { message?: unknown }; message?: unknown }
+      const parsed = JSON.parse(raw.slice(jsonStart)) as {
+        error?: { message?: unknown }
+        message?: unknown
+      }
       const msg = parsed?.error?.message ?? parsed?.message
       if (typeof msg === 'string' && msg.trim()) return msg.trim()
     } catch {
@@ -1912,6 +1940,8 @@ export function SettingsModal({
     if (target) setSection(target.section)
   }, [target])
   const [theme, setTheme] = useState<UiTheme>('system')
+  const [accent, setAccent] = useState<UiAccent>('blue')
+  const [accentError, setAccentError] = useState('')
   const [docTheme, setDocTheme] = useState<DocTheme>('follow')
   /** app-wide measurement unit; null until the shell answers */
   const [unitState, setUnitState] = useState<MeasurementUnitState | null>(null)
@@ -1946,6 +1976,9 @@ export function SettingsModal({
 
   useEffect(() => {
     let alive = true
+    void window.aiOffice.getAccent?.().then((value) => {
+      if (alive) setAccent(value)
+    })
     void window.aiOffice.getTheme?.().then((th) => {
       if (alive) setTheme(th)
     })
@@ -2029,9 +2062,41 @@ export function SettingsModal({
     return () => off?.()
   }, [])
 
+  const dialogRef = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    const opener = document.activeElement
+    navRef.current
+      ?.querySelector<HTMLElement>('.set-nav-item.active')
+      ?.focus({ preventScroll: true })
+    return () => {
+      if (opener instanceof HTMLElement && opener.isConnected) opener.focus({ preventScroll: true })
+    }
+  }, [])
+
   useEffect(() => {
     const handler = (e: KeyboardEvent) => {
+      if (e.defaultPrevented) return
       if (e.key === 'Escape') onClose()
+      const dialog = dialogRef.current
+      if (e.key !== 'Tab' || !dialog || !dialog.contains(document.activeElement)) return
+      // Leave nested dialogs and portaled menus in charge of their own focus.
+      if (document.activeElement?.closest('[role="dialog"]') !== dialog) return
+      const stops = Array.from(
+        dialog.querySelectorAll<HTMLElement>(
+          'button, input, select, textarea, a[href], [tabindex], [contenteditable="true"]',
+        ),
+      ).filter(
+        (el) =>
+          el.tabIndex >= 0 &&
+          !el.matches(':disabled, input[type="radio"]:not(:checked)') &&
+          el.getClientRects().length,
+      )
+      const first = stops[0]
+      const last = stops[stops.length - 1]
+      if (first && last && document.activeElement === (e.shiftKey ? first : last)) {
+        e.preventDefault()
+        ;(e.shiftKey ? last : first).focus()
+      }
     }
     window.addEventListener('keydown', handler)
     return () => window.removeEventListener('keydown', handler)
@@ -2125,7 +2190,13 @@ export function SettingsModal({
         if (e.target === e.currentTarget) onClose()
       }}
     >
-      <div className="set-dialog" role="dialog" aria-modal="true" aria-label={t('settings')}>
+      <div
+        ref={dialogRef}
+        className="set-dialog"
+        role="dialog"
+        aria-modal="true"
+        aria-label={t('settings')}
+      >
         <div className="set-header">
           <h2 className="set-title">{t('settings')}</h2>
           <button className="set-close" onClick={onClose} aria-label={t('cancel')}>
@@ -2284,6 +2355,37 @@ export function SettingsModal({
                 </div>
                 <div className="set-field">
                   <div className="set-field-text">
+                    <span className="set-field-label" id="accent-label">
+                      {t('accentColor')}
+                    </span>
+                    {accentError && (
+                      <div role="alert">{t('askSaveFailed', { error: accentError })}</div>
+                    )}
+                  </div>
+                  <div className="set-accents" role="radiogroup" aria-labelledby="accent-label">
+                    {(Object.keys(UI_ACCENTS) as UiAccent[]).map((key) => (
+                      <input
+                        type="radio"
+                        name="ui-accent"
+                        key={key}
+                        value={key}
+                        checked={accent === key}
+                        aria-label={t(`accent_${key}`)}
+                        title={t(`accent_${key}`)}
+                        style={{ backgroundColor: UI_ACCENTS[key] }}
+                        onChange={() => {
+                          setAccentError('')
+                          void window.aiOffice.setAccent(key).then(
+                            () => setAccent(key),
+                            (error: unknown) => setAccentError(String(error)),
+                          )
+                        }}
+                      />
+                    ))}
+                  </div>
+                </div>
+                <div className="set-field">
+                  <div className="set-field-text">
                     <label className="set-field-label">{t('documentTheme')}</label>
                   </div>
                   <Dropdown
@@ -2411,7 +2513,8 @@ export function SettingsModal({
                     <div className="set-field-stack">
                       <div className="set-field-label">Show AI tools in ribbon</div>
                       <div className="set-field-desc">
-                        Display Ocal AI and quick AI action buttons in the Home ribbon across editors.
+                        Display Ocal AI and quick AI action buttons in the Home ribbon across
+                        editors.
                       </div>
                     </div>
                   </div>
@@ -2698,8 +2801,8 @@ export function SettingsModal({
                       ? !updateCheckResult.latestVersion
                         ? `${appVersion || '—'} · Update check failed. Try again.`
                         : updateCheckResult.isUpdateAvailable
-                        ? `${appVersion || '—'} (v${updateCheckResult.latestVersion} available)`
-                        : `${appVersion || '—'} · Up to date`
+                          ? `${appVersion || '—'} (v${updateCheckResult.latestVersion} available)`
+                          : `${appVersion || '—'} · Up to date`
                       : appVersion || '—'
                   }
                   action={
@@ -2736,7 +2839,14 @@ export function SettingsModal({
                                 })
                               }
                             })
-                            .catch(() => setUpdateCheckResult({ checked: true, isUpdateAvailable: false, latestVersion: null, url: '' }))
+                            .catch(() =>
+                              setUpdateCheckResult({
+                                checked: true,
+                                isUpdateAvailable: false,
+                                latestVersion: null,
+                                url: '',
+                              }),
+                            )
                             .finally(() => setCheckingUpdate(false))
                         }}
                       >

@@ -174,8 +174,8 @@ describe('slides Home tab layout', () => {
   })
 
   it('lets the tab row scroll, and the gaps give way, in a window near the minimum width', () => {
-    expect(ribbonSrc).toContain('className="ribbon-tab-scroller"')
-    expect(css).toMatch(/\.ribbon-tab-scroller \{[^}]*overflow-x: auto;/s)
+    expect(ribbonSrc).toContain('<RibbonTabStrip>')
+    expect(read('../../packages/ui/src/ocal.css')).toMatch(/\.ribbon-tab-scroller \{[^}]*overflow-x: auto;/s)
     expect(css).toMatch(/@media \(max-width: 760px\) \{\s*\.ribbon-body \{[^}]*padding-left: 6px;/s)
   })
 

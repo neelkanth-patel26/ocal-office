@@ -31,6 +31,7 @@ vi.mock('electron', () => ({
 }))
 
 vi.mock('node:fs', () => ({
+  existsSync: () => false,
   readFileSync: (...args: unknown[]) => readFileSyncMock(...args),
 }))
 

@@ -297,7 +297,7 @@ export function RibbonHomeTab({ rb }: { rb: RibbonTabCtx }) {
         }}
       >
         <button
-          className={`rb-big ai-entry${aiOpen ? ' active' : ''}`}
+          className={`rb-big ai-entry ai-toggle ${aiOpen ? ' active' : ''}`}
           data-tip={t('aiOpenAssistant')}
           onClick={() => {
             closeAiFold()

@@ -1,0 +1,406 @@
+@import '@fontsource-variable/plus-jakarta-sans/index.css';
+
+/* Brower's chrome palette. Keep paper, cells and slide content on their own fonts. */
+:root {
+  --ocal-font: 'Plus Jakarta Sans Variable', var(--ui-cjk, 'Segoe UI'), sans-serif;
+  --gs-font-sans: var(--ocal-font);
+  --ocal-frame: light-dark(#ededf0, #18181b);
+  --ocal-card: light-dark(#fff, #222226);
+  --ocal-line: light-dark(#1a1d2014, #ffffff18);
+  --ocal-shadow: 0 10px 30px #00000009, 0 2px 8px #00000004;
+  /* The shell sets --ocal-action on the root for the selected accent. */
+  --ocal-action: #2159dc;
+  --ocal-strong: color-mix(in srgb, var(--ocal-action) 80%, black);
+  --ocal-ink: light-dark(var(--ocal-action), color-mix(in srgb, var(--ocal-action) 42%, white));
+  --ocal-tint: color-mix(in srgb, var(--ocal-ink) 13%, var(--ocal-card));
+  --ocal-ring: color-mix(in srgb, var(--ocal-ink) 24%, transparent);
+  --ocal-hover: light-dark(#e3e4e8, #303036);
+  --surface: var(--ocal-card);
+  --surface-subtle: light-dark(#f6f6f8, #29292e);
+  --chrome-bg: var(--ocal-frame);
+  --canvas: var(--ocal-frame);
+  --text-primary: light-dark(#1a1d20, #f4f4f5);
+  --text: var(--text-primary);
+  --text-secondary: light-dark(#535967, #b4b4bf);
+  --text-tertiary: light-dark(#686f7c, #a1a1aa);
+  --text-muted: var(--text-secondary);
+  --border: var(--ocal-line);
+  --bg-hover: var(--ocal-hover);
+  --color-bg-page: var(--ocal-card);
+  --color-bg-subtle: var(--surface-subtle);
+  --color-btn-primary: var(--ocal-action);
+  --color-btn-primary-hover: var(--ocal-strong);
+  --color-btn-primary-text: white;
+  --color-ai-action: var(--ocal-action);
+  --color-ai-action-hover: var(--ocal-strong);
+  --color-brand-secondary: var(--ocal-ink);
+}
+
+body
+  :is(.ribbon, .excel-header, .status-bar, .ai-panel, .copilot, .file-menu, .gs-dd-menu, .modal) {
+  font-family: var(--ocal-font);
+}
+
+body :is(.excel-header, .ribbon, .ribbon-tabs) {
+  background: var(--ocal-frame);
+  border-color: var(--ocal-line);
+  color: var(--text-primary);
+}
+
+/* Preserve measured widths and drag regions, including Sheets' separate tab row. */
+/* The rail and toolbar keep their measured dimensions. Do not clip groups
+   or create stacking contexts here, as menus can extend over the page. */
+body :is(.ribbon .ribbon-body, .excel-header .ribbon) {
+  background: var(--ocal-frame);
+  box-shadow: none;
+  border-radius: 0;
+  padding-inline: 8px;
+}
+body .excel-header .ribbon {
+  margin-inline: 0;
+  gap: 7px;
+}
+body [data-ribbon-body] > .ribbon-group {
+  --tool-radius: 10px;
+  background: var(--ocal-card);
+  /* The 4px inset keeps the inner and outer corners concentric. */
+  border-radius: calc(var(--tool-radius) + 4px);
+  box-shadow:
+    0 1px 3px #0000000a,
+    inset 0 0 0 1px var(--ocal-line);
+}
+body .excel-header .ribbon-group::after,
+body [data-ribbon-body] > :is(.ribbon-sep, .rb-sep) {
+  background: transparent;
+}
+body [data-ribbon-body] > :is(.ribbon-sep, .rb-sep) {
+  margin-inline: 3px;
+}
+body .ribbon-tabs {
+  padding-inline-start: 10px;
+}
+body [data-ribbon-body] :is(.rb-btn, .rb-icon, .rb-small, .rb-big, .ribbon-tool, .style-card) {
+  border-radius: var(--tool-radius, 10px);
+}
+body
+  [data-ribbon-body]
+  :is(.rb-btn, .rb-icon, .rb-small, .rb-big, .ribbon-tool, .style-card).active:not(.ai-toggle) {
+  background: var(--ocal-tint);
+  color: var(--ocal-ink);
+  box-shadow: inset 0 0 0 1px var(--ocal-ring);
+}
+body
+  [data-ribbon-body]
+  :is(.rb-btn, .rb-icon, .rb-small, .rb-big, .ribbon-tool):hover:not(
+    :disabled,
+    .active,
+    .ai-toggle
+  ) {
+  background: var(--surface-subtle);
+}
+/* Docs uses two sibling controls. Slides and Sheets use a single field wrapper. */
+body
+  [data-ribbon-body]
+  :is(
+    .rb-select,
+    .rb-font-btn,
+    .select-like.font-name,
+    .select-like.font-size,
+    .inline-tools > button
+  ) {
+  border-radius: var(--tool-radius, 10px);
+}
+body
+  [data-ribbon-body]
+  :is(.rb-select, .rb-font-btn, .select-like.font-name, .select-like.font-size) {
+  background-color: var(--surface-subtle);
+  border-color: var(--ocal-line);
+}
+body [data-ribbon-body] :is(.rb-size-combo, .select-like) input {
+  border-radius: inherit;
+}
+body [data-ribbon-body] .rb-size-combo .rb-size-caret {
+  border-radius: 0 var(--tool-radius) var(--tool-radius) 0;
+}
+body [data-ribbon-body] :is(button, input, select):focus-visible {
+  outline: 2px solid var(--ocal-ink);
+  outline-offset: -2px;
+}
+
+/* A single entry treatment for every editor, including the compact ribbon. */
+body [data-ribbon-body] .ribbon-group button.ai-entry.ai-toggle {
+  border-radius: 10px;
+  background: linear-gradient(135deg, var(--ocal-action), var(--ocal-strong));
+  color: white;
+  font-weight: 600;
+  justify-content: center;
+  gap: 0;
+  box-shadow: 0 2px 6px var(--ocal-ring);
+}
+body [data-ribbon-body] .ribbon-group button.ai-entry.ai-toggle.active {
+  background: var(--ocal-strong);
+}
+body [data-ribbon-body] button.ai-toggle :is(.rb-big-icon, .tool-icon-row) {
+  background: transparent;
+  color: inherit;
+}
+body [data-ribbon-body] .ai-toggle svg rect[fill='#2159DC'] {
+  fill: transparent;
+}
+body [data-ribbon-body] .ai-feature-icon [fill='#2159DC'],
+body .ai-panel-title > svg rect[fill='#2159DC'] {
+  fill: var(--ocal-ink);
+}
+body [data-ribbon-body] .ai-feature-icon [stroke='#2159DC'] {
+  stroke: var(--ocal-ink);
+}
+
+/* Brower's tab row: raised selection, quiet dividers and fixed quick actions. */
+body .ribbon-tabs :is(.ribbon-tab-file, .qa-btn) {
+  border-radius: 12px;
+  font-family: inherit;
+}
+body .ribbon-tabs:has(.ribbon-tab-strip) {
+  padding-top: 1px;
+}
+.ribbon-tab-strip {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  -webkit-app-region: no-drag;
+  background: light-dark(#dedfe580, #ffffff08);
+  border-radius: 15px;
+}
+.ribbon-tab-scroller {
+  min-width: 0;
+  overflow-x: auto;
+  scroll-padding-inline: 12px;
+  scrollbar-width: none;
+  overscroll-behavior-inline: contain;
+  border-radius: inherit;
+}
+/* Soften a cut-off label only on the side with more tabs. */
+.ribbon-tab-scroller[data-start='false'] {
+  --fade-start: 12px;
+}
+.ribbon-tab-scroller[data-end='false'] {
+  --fade-end: 12px;
+}
+.ribbon-tab-scroller:dir(rtl) {
+  --fade-direction: to left;
+}
+.ribbon-tab-scroller:is([data-start='false'], [data-end='false']) {
+  mask-image: linear-gradient(
+    var(--fade-direction, to right),
+    transparent,
+    black var(--fade-start, 0px),
+    black calc(100% - var(--fade-end, 0px)),
+    transparent
+  );
+}
+.ribbon-tab-list {
+  display: flex;
+  width: max-content;
+  padding: 3px;
+  gap: 3px;
+}
+body .ribbon-tab-list > button.ribbon-tab {
+  position: relative;
+  flex: none;
+  box-sizing: border-box;
+  height: 30px;
+  padding: 0 12px;
+  border: 1px solid transparent;
+  border-radius: 12px;
+  background: transparent;
+  color: light-dark(#4b5563, #b9bbc5);
+  font: 600 12.5px/1.3 var(--ocal-font);
+  letter-spacing: 0.2px;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background-color 150ms,
+    box-shadow 150ms,
+    color 150ms;
+}
+.ribbon-tab-list > button.ribbon-tab::after {
+  display: none;
+}
+.ribbon-tab-list > .ribbon-tab:not(.active, :hover) + .ribbon-tab:not(.active, :hover)::before {
+  content: '';
+  position: absolute;
+  inset-inline-start: -3px;
+  top: 7px;
+  width: 1px;
+  height: 14px;
+  background: var(--ocal-line);
+}
+body .ribbon-tab-list > button.ribbon-tab:hover {
+  background: color-mix(in srgb, var(--ocal-card) 75%, transparent);
+  color: var(--text-primary);
+  border-color: var(--ocal-line);
+}
+body .ribbon-tab-list > button.ribbon-tab:is(.contextual, .ribbon-tab-context) {
+  color: var(--ocal-ink);
+}
+body .ribbon-tab-list > button.ribbon-tab.active {
+  background: var(--ocal-card);
+  color: var(--ocal-ink);
+  border-color: var(--ocal-line);
+  box-shadow:
+    0 3px 10px #0000000d,
+    0 1px 2px #00000008;
+  font-weight: 700;
+}
+body .ribbon-tab-strip .qa-btn.ribbon-scroll {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 24px;
+  height: 26px;
+  border: 0;
+  padding: 0;
+  color: var(--text-primary);
+  cursor: pointer;
+}
+body .ribbon-tab-strip .qa-btn.ribbon-scroll:hover:not(:disabled) {
+  background: var(--ocal-card);
+  color: var(--ocal-ink);
+}
+@media (max-width: 1150px) {
+  body .ribbon-tab-list > button.ribbon-tab {
+    padding-inline: 9px;
+    letter-spacing: 0;
+  }
+}
+body .ribbon-tab-strip .ribbon-scroll:disabled {
+  opacity: 0.28;
+  cursor: default;
+}
+.ribbon-scroll:dir(rtl) svg {
+  transform: scaleX(-1);
+}
+body .ribbon-tab-strip button:focus-visible {
+  outline: 2px solid var(--ocal-ink);
+  outline-offset: -2px;
+}
+@media (prefers-reduced-motion: reduce) {
+  body .ribbon-tab-list > button.ribbon-tab {
+    transition: none;
+  }
+}
+body .ribbon-tabs .ribbon-tab-file {
+  background: var(--ocal-action);
+  color: white;
+}
+body .ribbon-tabs .ribbon-tab-file:is(:hover, .open) {
+  background: var(--ocal-strong);
+}
+body :is(.ai-panel, .copilot) {
+  background: var(--ocal-card);
+  border-color: var(--ocal-line);
+  border-radius: 16px;
+}
+body .ai-composer {
+  border-radius: 20px;
+  box-shadow: var(--ocal-shadow);
+}
+body :is(.file-menu, .gs-dd-menu, .modal) {
+  border-radius: 16px;
+  background: var(--ocal-card);
+  border-color: var(--ocal-line);
+  box-shadow: 0 12px 36px #0002;
+}
+body .status-bar {
+  background: var(--ocal-card);
+  border-color: var(--ocal-line);
+  color: var(--text-secondary);
+}
+
+/* The collapsed dock is a flex column in Sheets and a row elsewhere.
+   Keep the empty area out of the button hit target and respect the off state. */
+body .ai-dock.collapsed,
+body .sheet-body > .copilot.collapsed {
+  background: var(--ocal-frame);
+  border: none;
+  border-radius: 0;
+}
+body .ai-dock .ai-rail,
+body .copilot.collapsed .expand-copilot {
+  flex: none;
+  align-self: flex-start;
+  width: 32px;
+  margin: 8px 1px;
+  padding: 0 0 10px;
+  gap: 9px;
+  border: 0;
+  border-radius: 18px;
+  background: var(--ocal-card);
+  box-shadow:
+    inset 0 0 0 1px var(--ocal-line),
+    0 2px 5px #0000000a;
+  color: var(--text-secondary);
+}
+body :is(.ai-rail, .expand-copilot) > svg {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--ocal-action);
+}
+body :is(.ai-rail, .expand-copilot) > svg rect {
+  fill: transparent;
+}
+body :is(.ai-rail, .expand-copilot)::after {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border: solid currentColor;
+  border-width: 1.5px 1.5px 0 0;
+  transform: rotate(45deg);
+}
+html[data-ai-panel-side='right'] :is(.ai-rail, .expand-copilot)::after {
+  transform: rotate(225deg);
+}
+body :is(.ai-dock, .copilot.collapsed) :is(.ai-rail, .expand-copilot):hover {
+  color: var(--ocal-ink);
+  background: var(--ocal-tint);
+}
+body :is(.ai-rail, .expand-copilot):focus-visible {
+  outline: 2px solid var(--ocal-ink);
+  outline-offset: -2px;
+}
+body :is(.ai-panel, .copilot) .ai-header-btn {
+  border-radius: 50%;
+}
+body :is(.ai-panel, .copilot) .ai-panel-header {
+  background: var(--ocal-card);
+  border-color: var(--ocal-line);
+}
+body :is(.ai-panel, .copilot) .ai-composer {
+  border-radius: 20px;
+  border-color: var(--ocal-line);
+  background: var(--ocal-card);
+}
+
+/* Keep the command band's existing scroll lane and use the accent for feedback. */
+body [data-ribbon-body]::-webkit-scrollbar-thumb {
+  background: color-mix(in srgb, var(--text-secondary) 35%, transparent);
+  border-radius: 8px;
+}
+body [data-ribbon-body]::-webkit-scrollbar-thumb:hover {
+  background: var(--ocal-ink);
+}
+body :is(.ribbon-tabs, .ai-panel-header) :is(.qa-btn, .ai-header-btn):hover:not(:disabled) {
+  background: var(--ocal-card);
+  color: var(--ocal-ink);
+  box-shadow: inset 0 0 0 1px var(--ocal-line);
+}
+body .ai-composer:focus-within {
+  border-color: var(--ocal-ink);
+  box-shadow: 0 0 0 3px var(--ocal-ring);
+}
+body :is(.ai-panel, .copilot) .ai-header-btn:focus-visible,
+body .ribbon-tabs .qa-btn:focus-visible {
+  outline: 2px solid var(--ocal-ink);
+  outline-offset: -2px;
+}

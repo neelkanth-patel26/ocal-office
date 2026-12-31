@@ -1,41 +1,21 @@
 /* Keep the measured ribbon geometry intact. Filters on ribbon ancestors
    would trap the fixed menus inside the horizontal scroll area. */
 .ribbon {
-  --rb-start: light-dark(#ffffff, #242424);
-  --rb-end: light-dark(#ffffff, #151515);
-  --rb-line: light-dark(#d5d8dc, #ffffff26);
-  --rb-label: light-dark(#242424, #f1f1f1);
-  --rb-ink: light-dark(#1154b5, #ffffff);
-  --rb-hover: light-dark(#dcecff, #484848);
-  --rb-selected: light-dark(#cde4ff, #585858);
-  --rb-ring: light-dark(#5395e9, #a8a8a8);
-  --rb-action: light-dark(#175ccd, #555555);
-  --rb-action-hover: light-dark(#124cae, #686868);
-  --rb-on-action: #ffffff;
-  --ribbon-icon: light-dark(#484848, #d5d5d5);
+  --rb-line: var(--ocal-line);
+  --rb-label: var(--text-primary);
+  --rb-ink: var(--ocal-ink);
+  --rb-hover: var(--surface-subtle);
+  --rb-selected: var(--ocal-tint);
+  --rb-ring: var(--ocal-ink);
+  --rb-action: var(--ocal-action);
+  --rb-action-hover: var(--ocal-strong);
+  --rb-on-action: white;
+  --ribbon-icon: var(--text-secondary);
   --ribbon-icon-hover: var(--rb-ink);
-  background: linear-gradient(115deg, var(--rb-start), var(--rb-end));
   border-bottom-color: var(--rb-line);
   color: var(--rb-label);
 }
 
-.ribbon-tabs .ribbon-tab {
-  border-radius: 9px;
-}
-.ribbon-tabs .ribbon-tab:not(.ribbon-tab-file):hover {
-  color: var(--rb-ink);
-  background: var(--rb-hover);
-}
-.ribbon-tabs .ribbon-tab.active {
-  background: transparent;
-  color: var(--rb-ink);
-}
-.ribbon-tabs .ribbon-tab.active::after {
-  bottom: -1px;
-  height: 2px;
-  border-radius: 2px;
-  background: currentColor;
-}
 .ribbon-tabs .ribbon-tab-file,
 .ribbon-tabs .autosave-toggle.on .autosave-knob {
   background: var(--rb-action);
@@ -107,15 +87,31 @@
   border-color: transparent;
   box-shadow: none;
 }
-.ribbon-body .rb-select,
-.ribbon-body .rb-combo-caret {
-  border-color: var(--rb-line);
+/* Paint the field and its arrow as one shape without clipping the popup. */
+.ribbon-body .rb-split-wrap:has(> .rb-combo-caret) {
+  border-radius: var(--tool-radius);
+  background: var(--surface-subtle);
+  box-shadow: inset 0 0 0 1px var(--rb-line);
 }
-.ribbon-body :is(.rb-font-family, .rb-font-size) {
-  border-radius: 7px 0 0 7px;
+.ribbon-body .rb-split-wrap:has(> .rb-combo-caret):focus-within {
+  outline: 2px solid var(--rb-ring);
+  outline-offset: -2px;
 }
-.ribbon-body .rb-combo-caret {
-  border-radius: 0 7px 7px 0;
+.ribbon-body .rb-split-wrap input.rb-select:is(.rb-font-family, .rb-font-size),
+.ribbon-body .rb-split-wrap .rb-caret.rb-combo-caret {
+  border-color: transparent;
+  background: transparent;
+}
+.ribbon-body .rb-split-wrap input.rb-select:is(.rb-font-family, .rb-font-size) {
+  padding-left: 8px;
+  /* The wrapper supplies the focus ring for the full editable field. */
+  outline: none;
+}
+.ribbon-body .rb-split-wrap .rb-caret.rb-combo-caret {
+  border-radius: 0 var(--tool-radius) var(--tool-radius) 0;
+}
+.ribbon-body .rb-split-wrap .rb-caret.rb-combo-caret:hover:not(:disabled) {
+  background: var(--ocal-hover);
 }
 .ribbon-body .style-gallery-inline .style-card {
   border-color: transparent;

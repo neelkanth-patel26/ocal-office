@@ -436,6 +436,8 @@ export interface HomeApi {
   setOnboardingSeen(): Promise<boolean>
   /** current UI theme preference (persisted in userData/app-settings.json) */
   getTheme(): Promise<UiTheme>
+  getAccent(): Promise<UiAccent>
+  setAccent(accent: UiAccent): Promise<void>
   /** switch + persist the UI theme; broadcasts 'app:theme-changed' to all web contents */
   setTheme(theme: UiTheme): Promise<void>
   /** current document page theme preference (genoffice#1811, persisted in userData/app-settings.json) */
@@ -747,6 +749,8 @@ export const HOME_CHANNELS = {
   onboardingSeen: 'home:onboarding-seen',
   setOnboardingSeen: 'home:set-onboarding-seen',
   getTheme: 'home:get-theme',
+  getAccent: 'home:get-accent',
+  setAccent: 'home:set-accent',
   setTheme: 'home:set-theme',
   getDocumentTheme: 'home:get-document-theme',
   setDocumentTheme: 'home:set-document-theme',
@@ -791,3 +795,19 @@ export const HOME_CHANNELS = {
   cloudProjectsCached: 'home:cloud-projects-cached',
   openCloudProject: 'home:open-cloud-project',
 } as const
+
+export const UI_ACCENTS = {
+  blue: '#2159dc',
+  indigo: '#4946c5',
+  purple: '#8138bb',
+  pink: '#b72271',
+  red: '#c12d3e',
+  orange: '#ad480d',
+  graphite: '#485467',
+} as const
+
+export type UiAccent = keyof typeof UI_ACCENTS
+
+export function isUiAccent(value: unknown): value is UiAccent {
+  return typeof value === 'string' && Object.prototype.hasOwnProperty.call(UI_ACCENTS, value)
+}

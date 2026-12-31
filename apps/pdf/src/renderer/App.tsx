@@ -215,6 +215,7 @@ import {
   aiPanelInitiallyOpen,
   rememberAiPanelOpen,
   useDismissablePopover,
+  RibbonTabStrip,
   useRibbonCollapse,
   useAiPanelPrefs,
   useAiSidebarEnabled,
@@ -8184,43 +8185,45 @@ export default function App() {
             <IconRedo />
           </button>
           <span className="qa-sep" />
-          {RIBBON_TABS.map(({ id, labelKey }) => (
-            <button
-              key={id}
-              className={`ribbon-tab ${collapse.tabClass(ribbonTab === id)}`}
-              data-tip={collapse.tabTip(ribbonTab === id)}
-              onClick={() => {
-                collapse.onTabPress(ribbonTab === id)
-                setRibbonTab(id)
-              }}
-            >
-              {t(labelKey)}
-            </button>
-          ))}
-          {!readOnly && (
-            <button
-              className={`ribbon-tab ribbon-tab-context ${collapse.tabClass(ribbonTab === 'fillForm')}`}
-              data-tip={collapse.tabTip(ribbonTab === 'fillForm')}
-              onClick={() => {
-                collapse.onTabPress(ribbonTab === 'fillForm')
-                setRibbonTab('fillForm')
-              }}
-            >
-              {t('ribbonTabFillForm')}
-            </button>
-          )}
-          {!readOnly && (
-            <button
-              className={`ribbon-tab ribbon-tab-context ${collapse.tabClass(ribbonTab === 'formDesign')}`}
-              data-tip={collapse.tabTip(ribbonTab === 'formDesign')}
-              onClick={() => {
-                collapse.onTabPress(ribbonTab === 'formDesign')
-                setRibbonTab('formDesign')
-              }}
-            >
-              {t('ribbonTabFormDesign')}
-            </button>
-          )}
+          <RibbonTabStrip>
+            {RIBBON_TABS.map(({ id, labelKey }) => (
+              <button
+                key={id}
+                className={`ribbon-tab ${collapse.tabClass(ribbonTab === id)}`}
+                data-tip={collapse.tabTip(ribbonTab === id)}
+                onClick={() => {
+                  collapse.onTabPress(ribbonTab === id)
+                  setRibbonTab(id)
+                }}
+              >
+                {t(labelKey)}
+              </button>
+            ))}
+            {!readOnly && (
+              <button
+                className={`ribbon-tab ribbon-tab-context ${collapse.tabClass(ribbonTab === 'fillForm')}`}
+                data-tip={collapse.tabTip(ribbonTab === 'fillForm')}
+                onClick={() => {
+                  collapse.onTabPress(ribbonTab === 'fillForm')
+                  setRibbonTab('fillForm')
+                }}
+              >
+                {t('ribbonTabFillForm')}
+              </button>
+            )}
+            {!readOnly && (
+              <button
+                className={`ribbon-tab ribbon-tab-context ${collapse.tabClass(ribbonTab === 'formDesign')}`}
+                data-tip={collapse.tabTip(ribbonTab === 'formDesign')}
+                onClick={() => {
+                  collapse.onTabPress(ribbonTab === 'formDesign')
+                  setRibbonTab('formDesign')
+                }}
+              >
+                {t('ribbonTabFormDesign')}
+              </button>
+            )}
+          </RibbonTabStrip>
           <span className="ribbon-tabs-spacer" />
           {readOnly && <span className="tb-readonly">{t('roEncrypted')}</span>}
           {/* The file on disk is only touched by an explicit save until then. */}
@@ -8251,7 +8254,7 @@ export default function App() {
                   <div className="ribbon-group">
                 <div className="ribbon-group-items">
                   <button
-                    className={`rb-big ai-entry${aiCollapsed ? '' : ' active'}`}
+                    className={`rb-big ai-entry ai-toggle ${aiCollapsed ? '' : ' active'}`}
                     data-tip={t('aiOpenAssistant')}
                     onClick={() => setAiCollapsed((v) => !v)}
                   >

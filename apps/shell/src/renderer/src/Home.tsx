@@ -5,6 +5,7 @@ import type {
   ReactElement,
 } from 'react'
 import { KbAskPanel } from './KbAskPanel'
+import appIcon from './assets/app-icon.png'
 import { FileBadge } from './file-badge'
 import { placeFolderMenu } from './folder-menu-position'
 import type {
@@ -1001,6 +1002,26 @@ function AccountEntry({
         </div>
       )}
       <button
+        className="nav-item home-settings"
+        aria-haspopup="dialog"
+        onClick={() => openSettings({ section: 'general' })}
+      >
+        <svg
+          width="17"
+          height="17"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.7"
+          strokeLinejoin="round"
+          aria-hidden="true"
+        >
+          <circle cx="12" cy="12" r="3.4" />
+          <path d="M10 2h4l.7 2.7 2 .9 2.5-1.1 2 3.4-2 2v4.2l2 2-2 3.4-2.5-1.1-2 .9L14 22h-4l-.7-2.7-2-.9-2.5 1.1-2-3.4 2-2V9.9l-2-2 2-3.4 2.5 1.1 2-.9Z" />
+        </svg>
+        <span className="nav-label">{t('settings')}</span>
+      </button>
+      <button
         className="account-btn"
         onClick={handleClick}
         aria-haspopup="dialog"
@@ -1012,7 +1033,7 @@ function AccountEntry({
               ? t('waitingLogin')
               : (errorText ?? t('loginGenspark'))
         }
-        aria-label={t('settings')}
+        aria-label={t('setSecAccount')}
       >
         <span
           className={`account-avatar${loggedIn ? ' logged-in' : ''}${waiting ? ' waiting' : ''}`}
@@ -1757,7 +1778,7 @@ export function Home() {
       if (!(event.metaKey || event.ctrlKey) || event.altKey || event.shiftKey) return
       if (event.key !== 'f' && event.key !== 'p') return
       const input = searchInputRef.current
-      if (!input) return
+      if (!input || document.querySelector('[aria-modal="true"]')) return
       event.preventDefault()
       input.focus()
       input.select()
@@ -2264,6 +2285,7 @@ export function Home() {
             key={item.ext}
             className="quick-card"
             data-format={item.ext}
+            title={item.title + ' (' + item.sub + ')'}
             onClick={() => void item.action()}
           >
             <span className="quick-icon-wrap">
@@ -3013,8 +3035,9 @@ export function Home() {
         strokeLinejoin="round"
         aria-hidden="true"
       >
-        <path d="M12 20V4M12 4l-4 4M12 4l4 4" />
-        <path d="M3 12h6M3 16h5M3 20h4" />
+        <path d="M3 7h10m6 0h2M3 17h2m6 0h10" />
+        <circle cx="16" cy="7" r="3" />
+        <circle cx="8" cy="17" r="3" />
       </svg>
     </button>
   )
@@ -3047,6 +3070,11 @@ export function Home() {
           }
         }}
       />
+      {!searchQuery && (
+        <kbd className="search-shortcut" aria-hidden="true">
+          {navigator.platform.toLowerCase().includes('mac') ? '⌘ F' : 'Ctrl F'}
+        </kbd>
+      )}
       {searchQuery && (
         <button className="file-search-clear" aria-label={t('searchClear')} onClick={clearSearch}>
           <svg width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true">
@@ -3187,10 +3215,11 @@ export function Home() {
                 </button>
               </div>
             ) : (
-              <div className="filter-pills" role="tablist" aria-label={t('filterAria')}>
+              <div className="filter-pills" role="group" aria-label={t('filterAria')}>
                 {FILTERS.map((f) => (
                   <button
                     key={f.key}
+                    aria-pressed={filter === f.key}
                     className={`filter-pill${filter === f.key ? ' active' : ''}`}
                     onClick={() => changeFilter(f.key)}
                   >
@@ -3267,14 +3296,18 @@ export function Home() {
     const greeting = `${t(greetKey)}${accountName ? (cjk ? '，' : ', ') + accountName : ''}${cjk ? '。' : '. '}`
     return (
       <main className="content ocal-home-content">
+        <header className="ocal-home-toolbar">
+          <div className="file-search-group">
+            {renderSearchBox()}
+            {renderSearchSettingsButton()}
+          </div>
+          <button className="ocal-open-file" onClick={() => void window.aiOffice.browse()}>
+            <FolderIcon size={16} />
+            {t('openLocal')}
+          </button>
+        </header>
         <section className="quick-start" aria-label={t('secQuickStart')}>
-          <header className="ocal-home-toolbar">
-            <h1>{greeting}</h1>
-            <button className="ocal-open-file" onClick={() => void window.aiOffice.browse()}>
-              <FolderIcon size={16} />
-              {t('openLocal')}
-            </button>
-          </header>
+          <h1>{greeting}</h1>
           <h2 className="ocal-section-title">{t('secQuickStart')}</h2>
           {renderQuickCards(false)}
         </section>
@@ -3321,10 +3354,11 @@ export function Home() {
               </div>
             ) : (
               <div className="toolbar-filters">
-                <div className="filter-pills" role="tablist" aria-label={t('filterAria')}>
+                <div className="filter-pills" role="group" aria-label={t('filterAria')}>
                   {FILTERS.map((f) => (
                     <button
                       key={f.key}
+                      aria-pressed={filter === f.key}
                       className={`filter-pill${filter === f.key ? ' active' : ''}`}
                       onClick={() => changeFilter(f.key)}
                     >
@@ -3335,8 +3369,9 @@ export function Home() {
                 {view === 'starred' && starredGroups.length > 0 && (
                   // the group pills refine the Starred view further; the type
                   // pills above them keep working on the group-scoped list
-                  <div className="filter-pills" role="tablist" aria-label={t('groupFilterAria')}>
+                  <div className="filter-pills" role="group" aria-label={t('groupFilterAria')}>
                     <button
+                      aria-pressed={groupFilter === null}
                       className={`filter-pill${groupFilter === null ? ' active' : ''}`}
                       onClick={() => changeGroupFilter(null)}
                     >
@@ -3345,6 +3380,7 @@ export function Home() {
                     {starredGroups.map((g) => (
                       <button
                         key={g}
+                        aria-pressed={groupFilter === g}
                         className={`filter-pill${groupFilter === g ? ' active' : ''}`}
                         onClick={() => changeGroupFilter(g)}
                       >
@@ -3355,10 +3391,6 @@ export function Home() {
                 )}
               </div>
             )}
-            <div className="file-search-group">
-              {renderSearchBox()}
-              {renderSearchSettingsButton()}
-            </div>
             {searchActive ? (
               renderSearchHeading()
             ) : (
@@ -3460,6 +3492,10 @@ export function Home() {
         ref={sidebarRef}
         style={sidebarWidth === null ? undefined : { width: sidebarWidth }}
       >
+        <div className="sidebar-logo">
+          <img src={appIcon} alt="" width="30" height="30" />
+          Ocal Office
+        </div>
         <nav className="sidebar-nav">
           <button
             className={`nav-item${activeNav === 'recent' ? ' active' : ''}`}

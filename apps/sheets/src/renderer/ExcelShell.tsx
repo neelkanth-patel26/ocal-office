@@ -6,6 +6,7 @@ import {
   SHAPE_GALLERY_GROUPS,
   ShapePreview,
   useDismissablePopover,
+  RibbonTabStrip,
   useRibbonCollapse,
   aiPanelInitiallyOpen,
   rememberAiPanelOpen,
@@ -76,7 +77,6 @@ import {
 import { isModalOpen, resolveGlobalShortcut } from './global-shortcuts'
 import { stepFontSize } from './font-size-ladder'
 import { installRibbonFit } from './ribbon-fit'
-import { scrollRibbonOnWheel } from './ribbon-wheel'
 
 import type { ChartSeriesVisualState } from '@genoffice/xlsx-gateway/domain/chart-visual'
 import type { ChangePlan } from '@genoffice/xlsx-gateway/domain/workbook.types'
@@ -609,12 +609,6 @@ export function ExcelShell({
   )
   // the sidebar switch is a soft hide; it closes the panel when it turns off
   const aiSidebarEnabled = useAiSidebarEnabled(setIsCopilotOpen)
-  // Native listener, delegated because each ribbon tab mounts its own `.ribbon`,
-  // and because React registers wheel as passive, which forbids preventDefault.
-  useEffect(() => {
-    window.addEventListener('wheel', scrollRibbonOnWheel, { passive: false })
-    return () => window.removeEventListener('wheel', scrollRibbonOnWheel)
-  }, [])
   // Tight metrics, then icon-only groups from the right, only when the band would scroll
   const ribbonRoot = collapse.rootRef
   useEffect(() => {
@@ -981,19 +975,21 @@ export function ExcelShell({
             />
           </label>
           <span className="qa-sep" aria-hidden="true" />
-          {visibleTabs.map((tab) => (
-            <button
-              className={`${collapse.tabClass(tab === activeTab)} ${CONTEXTUAL_TABS.includes(tab) ? 'contextual' : ''}`}
-              data-tip={collapse.tabTip(tab === activeTab)}
-              key={tab}
-              onClick={() => {
-                collapse.onTabPress(tab === activeTab)
-                setActiveTab(tab)
-              }}
-            >
-              {t(TAB_LABEL[tab])}
-            </button>
-          ))}
+          <RibbonTabStrip>
+            {visibleTabs.map((tab) => (
+              <button
+                className={`ribbon-tab ${collapse.tabClass(tab === activeTab)} ${CONTEXTUAL_TABS.includes(tab) ? 'contextual' : ''}`}
+                data-tip={collapse.tabTip(tab === activeTab)}
+                key={tab}
+                onClick={() => {
+                  collapse.onTabPress(tab === activeTab)
+                  setActiveTab(tab)
+                }}
+              >
+                {t(TAB_LABEL[tab])}
+              </button>
+            ))}
+          </RibbonTabStrip>
           <span className="ribbon-tabs-spacer" />
           <span className="workbook-status" role="status" aria-live="polite">
             {statusMessage}
@@ -3551,7 +3547,7 @@ function Ribbon({
       {showAiRibbon && (
         <RibbonGroup label={t('appGroupAiAssistant')}>
         <button
-          className={`ribbon-tool as-button large ai-entry ${aiOpen ? 'active' : ''}`}
+          className={`ribbon-tool as-button large ai-entry ai-toggle ${aiOpen ? 'active' : ''}`}
           data-tip={t('aiOpenAssistant')}
           onClick={onAiToggle}
         >

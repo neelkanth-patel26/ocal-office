@@ -1,68 +1,42 @@
-/* light-dark follows the shell's explicit or system color-scheme. */
-:root {
-  --ice-sky: light-dark(#ffffff, #292929);
-  --ice-image: none;
-  --ice-wallpaper: var(--ice-image) right center / cover no-repeat, var(--ice-sky);
-  --ice-panel: light-dark(#ffffff, #282828b8);
-  --ice-solid: light-dark(#ffffff, #252525);
-  --ice-edge: light-dark(#ededed, #ffffff30);
-  --ice-shadow: light-dark(#0000000a, #00000066);
-  --ice-ink: light-dark(#262626, #e5e5e5);
-  --ice-selection: light-dark(#e9e9e9, #494949);
-  --ice-action: light-dark(#222222, #484848);
-  --ice-highlight: light-dark(#383838, #626262);
-  --ice-blur: blur(20px) saturate(125%);
-  --ice-elevation: 0 8px 26px var(--ice-shadow);
-}
-
-:root[data-theme='dark'] {
-  --ice-image: url('./graphite.png');
-}
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme='light']) {
-    --ice-image: url('./graphite.png');
-  }
+body {
+  font-family: var(--ocal-font);
+  --accent: var(--ocal-action);
+  --accent-hover: var(--ocal-strong);
+  --accent-soft: var(--ocal-tint);
+  --accent-text: white;
 }
 
 body .ocal-workbench {
-  --text-primary: light-dark(#202020, #f5f5f5);
-  --text: var(--text-primary);
-  --text-secondary: light-dark(#505050, #dadada);
-  --text-muted: var(--text-secondary);
-  --text-tertiary: light-dark(#666666, #bfbfbf);
-  --accent: light-dark(#262626, #dedede);
-  --accent-hover: light-dark(#161616, #5ba5ff);
-  --accent-soft: var(--ice-selection);
-  --bg-hover: light-dark(#f3f3f3, #3a3a3a);
-  --border: light-dark(#e8e8e8, #ffffff30);
-  --surface: var(--ice-solid);
-  color: var(--text);
-  background: var(--ice-wallpaper);
+  background: var(--ocal-frame);
+  padding: 8px 12px 12px;
+  scrollbar-width: thin;
 }
-
 .ocal-workbench .content {
   background: transparent;
 }
+.ocal-workbench .content:not(.ocal-home-content) {
+  background: var(--ocal-card);
+  margin-inline-start: 12px;
+  border-radius: 24px;
+}
+.ocal-workbench .sidebar,
 .ocal-home-content .quick-card,
-.ocal-home-content .recents::before,
+.ocal-home-content .recents,
 body .star-prompt {
-  background: var(--ice-panel);
-  border-color: var(--ice-edge);
-  backdrop-filter: var(--ice-blur);
-  box-shadow: var(--ice-elevation);
+  background: var(--ocal-card);
+  border: 1px solid var(--ocal-line);
+  box-shadow: var(--ocal-shadow);
 }
-body .star-prompt {
-  --accent: light-dark(#282828, #dedede);
-  --accent-hover: light-dark(#161616, #ffffff);
-  background: color-mix(in srgb, var(--ice-solid) 86%, transparent);
-}
-/* A backdrop filter on the sidebar would confine fixed dialogs and menus
-   to its scrollport. Keep the translucent tint on the sidebar itself. */
 .ocal-workbench .sidebar {
-  background: var(--ice-panel);
-  border-color: var(--ice-edge);
-  box-shadow: var(--ice-elevation);
-  padding: 20px 14px 14px;
+  border-radius: 24px;
+  padding: 20px 12px 12px;
+  scrollbar-width: thin;
+}
+.ocal-workbench .sidebar-logo {
+  font-size: 17px;
+  font-weight: 750;
+  letter-spacing: -0.04em;
+  white-space: nowrap;
 }
 .ocal-workbench .sidebar-nav {
   gap: 5px;
@@ -70,20 +44,21 @@ body .star-prompt {
 .ocal-workbench .nav-item {
   min-height: 40px;
   padding: 9px 12px;
-  border-radius: 11px;
+  border-radius: 100px;
   font-size: 13px;
 }
 .ocal-workbench .nav-item:focus-visible {
   outline: 2px solid var(--accent);
 }
-.ocal-workbench .nav-item.active,
+.ocal-workbench .nav-item.active {
+  background: var(--ocal-tint);
+  color: var(--ocal-ink);
+  font-weight: 700;
+}
 .ocal-open-file,
 .ocal-home-content .filter-pill.active {
-  background: linear-gradient(130deg, var(--ice-highlight), var(--ice-action));
-  box-shadow:
-    inset 0 1px var(--ice-edge),
-    0 4px 12px var(--ice-shadow);
-  color: var(--accent-text);
+  background: var(--ocal-action);
+  color: white;
 }
 .ocal-workbench .nav-item.active :is(svg, .nav-count) {
   color: inherit;
@@ -105,8 +80,9 @@ body .star-prompt {
   background: var(--bg-hover);
 }
 .ocal-workbench .ocal-home-content {
-  padding: 28px 32px 32px;
+  padding: 0 12px 24px 22px;
   container-type: inline-size;
+  scrollbar-width: thin;
 }
 .ocal-home-content > section {
   width: 100%;
@@ -114,16 +90,20 @@ body .star-prompt {
   margin-inline: auto;
 }
 .ocal-home-toolbar {
+  width: 100%;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 16px;
-  margin-bottom: 26px;
+  max-width: 1400px;
+  margin: 0 auto 28px;
+  flex-wrap: wrap;
 }
-.ocal-home-toolbar h1 {
-  margin: 0;
+.ocal-home-content h1 {
+  margin: 0 0 22px;
+  overflow-wrap: anywhere;
   color: var(--text-primary);
-  font-size: 28px;
+  font-size: clamp(26px, 3cqi, 36px);
   font-weight: 650;
   letter-spacing: -0.035em;
 }
@@ -132,17 +112,17 @@ body .star-prompt {
   align-items: center;
   justify-content: center;
   gap: 8px;
-  min-height: 38px;
-  padding: 8px 16px;
+  min-height: 44px;
+  padding: 8px 20px;
   border: 0;
-  border-radius: 11px;
+  border-radius: 100px;
   font: inherit;
   font-size: 13px;
   font-weight: 600;
   cursor: pointer;
 }
 .ocal-open-file:hover {
-  background: var(--ice-action);
+  background: var(--ocal-strong);
 }
 .ocal-open-file:focus-visible,
 .ocal-home-content .quick-card:focus-visible {
@@ -150,7 +130,7 @@ body .star-prompt {
   outline-offset: 2px;
 }
 .ocal-section-title {
-  margin: 0 0 13px;
+  margin: 0 0 12px;
   font-size: 15px;
   font-weight: 600;
   color: var(--text-primary);
@@ -163,22 +143,21 @@ body .star-prompt {
 .ocal-home-content .quick-card {
   align-items: center;
   gap: 10px;
-  padding: 17px 6px 14px;
-  border-radius: 16px;
+  padding: 18px 6px 16px;
+  border-radius: 20px;
   color: var(--text-primary);
   transition:
     background 0.16s,
     transform 0.16s;
 }
 .ocal-home-content .quick-card:hover {
-  background: var(--ice-solid);
-  border-color: var(--ice-edge);
+  border-color: var(--ocal-ink);
   transform: translateY(-2px);
 }
 .quick-icon-wrap {
   display: inline-flex;
   flex-shrink: 0;
-  filter: drop-shadow(0 4px 5px var(--ice-shadow));
+  filter: drop-shadow(0 4px 5px #0001);
 }
 .ocal-home-content .quick-text {
   align-items: center;
@@ -191,29 +170,19 @@ body .star-prompt {
 .ocal-home-content .quick-sub {
   font-size: 11px;
 }
-/* Filter the backing layer only so file menus retain viewport coordinates. */
-.ocal-home-content .recents::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  border-radius: inherit;
-  pointer-events: none;
-}
 .ocal-home-content .recents {
   position: relative;
   isolation: isolate;
   margin-top: 26px;
   padding: 0 0 12px;
-  border: 1px solid var(--ice-edge);
+  border: 1px solid var(--ocal-line);
   border-radius: 20px;
 }
 .ocal-home-content .recents-toolbar {
-  top: -28px;
+  top: 0;
   gap: 14px;
   padding: 18px 20px 14px;
-  background: color-mix(in srgb, var(--ice-solid) 48%, transparent);
-  backdrop-filter: var(--ice-blur);
+  background: var(--ocal-card);
   border-radius: 20px 20px 0 0;
   border-bottom: 1px solid var(--border);
 }
@@ -223,7 +192,7 @@ body .star-prompt {
   margin-inline: 10px;
 }
 .ocal-home-content .file-search {
-  background: var(--ice-panel);
+  background: var(--ocal-card);
 }
 .ocal-home-content .recents-heading {
   order: -2;
@@ -239,17 +208,18 @@ body .star-prompt {
 }
 .ocal-home-content .file-count {
   font-size: 11px;
-  font-weight: 400;
-  background: none;
+  font-weight: 600;
+  padding: 3px 8px;
+  border-radius: 100px;
+  background: var(--surface-subtle);
   color: var(--text-tertiary);
 }
 .ocal-home-content .file-search-group {
-  order: -1;
-  margin-inline-start: auto;
+  margin: 0;
+  max-width: none;
+  min-width: min(214px, 100%);
 }
-.ocal-home-content .toolbar-filters {
-  flex-basis: 100%;
-}
+
 .ocal-home-content .filter-pills {
   min-height: 28px;
   height: auto;
@@ -261,9 +231,9 @@ body .star-prompt {
   box-shadow: none;
 }
 .ocal-home-content .filter-pill {
-  padding: 5px 10px;
+  padding: 7px 11px;
   font-size: 12px;
-  border-radius: 9px;
+  border-radius: 100px;
   color: var(--text-secondary);
 }
 
@@ -278,7 +248,7 @@ body .star-prompt {
   border-radius: 9px;
 }
 .ocal-home-content .proj-empty {
-  min-height: 195px;
+  min-height: clamp(168px, 25vh, 250px);
   margin: 0;
   padding: 30px 16px;
   border: 0;
@@ -288,13 +258,16 @@ body .star-prompt {
   row-gap: 12px;
 }
 .ocal-home-content .proj-empty-icon {
-  width: 28px;
-  height: 28px;
-  color: var(--ice-ink);
+  width: 52px;
+  height: 52px;
+  padding: 12px;
+  border-radius: 18px;
+  background: var(--ocal-tint);
+  color: var(--ocal-ink);
 }
 .ocal-home-content .empty-hint {
   max-width: 420px;
-  font-size: 12px;
+  font-size: 13px;
   line-height: 1.7;
   color: var(--text-tertiary);
 }
@@ -333,13 +306,13 @@ body .star-prompt {
   .ocal-home-content .file-search-group {
     flex-basis: 100%;
   }
-  .ocal-home-toolbar h1 {
+  .ocal-home-content h1 {
     font-size: 19px;
   }
 }
 @media (max-width: 900px) {
   .ocal-workbench .ocal-home-content {
-    padding: 28px 20px;
+    padding: 0 4px 20px 14px;
   }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -347,5 +320,139 @@ body .star-prompt {
   .ocal-home-content .quick-card {
     transition: none;
     transform: none;
+  }
+}
+
+.ocal-workbench .file-search {
+  border-radius: 100px;
+  padding-inline: 18px 10px;
+  min-width: 0;
+  height: 44px;
+  box-shadow: var(--ocal-shadow);
+}
+.ocal-workbench .file-search:focus-within {
+  border-color: var(--ocal-ink);
+  box-shadow: 0 0 0 3px var(--ocal-ring);
+}
+.ocal-home-content .filter-pill:not(.active):hover {
+  background: var(--ocal-hover);
+}
+.ocal-home-content .filter-pill.active:hover {
+  background: var(--ocal-strong);
+  color: white;
+}
+.ocal-workbench .btn,
+.ocal-workbench .cloud-search {
+  border-radius: 100px;
+}
+.ocal-workbench :focus-visible {
+  outline-color: var(--ocal-ink);
+}
+
+.ocal-workbench .home-settings {
+  margin-bottom: 3px;
+  font-weight: 550;
+}
+.ocal-workbench .home-settings svg {
+  color: var(--text-secondary);
+}
+.ocal-workbench .file-search-group {
+  position: relative;
+}
+.ocal-workbench .file-search-group .file-search {
+  padding-inline-end: 50px;
+}
+.ocal-workbench .file-search-settings {
+  position: absolute;
+  inset-inline-end: 6px;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+}
+.ocal-workbench .file-search-settings:hover,
+.ocal-workbench .folder-add-btn:hover {
+  background: var(--ocal-tint);
+  color: var(--ocal-ink);
+}
+.search-shortcut {
+  border: 1px solid var(--ocal-line);
+  padding: 2px 6px;
+  border-radius: 6px;
+  font: 550 11px/1.4 var(--ocal-font);
+  color: var(--text-secondary);
+  background: var(--surface-subtle);
+  white-space: nowrap;
+}
+.file-search:focus-within .search-shortcut,
+.content:not(.ocal-home-content) .search-shortcut {
+  display: none;
+}
+.ocal-home-content .toolbar-filters,
+.ocal-home-content .filter-pills {
+  max-width: 100%;
+  min-width: 0;
+}
+.ocal-home-content .filter-pill {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.ocal-workbench .folder-add-btn,
+.ocal-workbench .folder-more-btn {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+}
+.ocal-workbench
+  :is(
+    .nav-item,
+    .filter-pill,
+    .file-search-settings,
+    .account-btn,
+    .folder-add-btn,
+    .folder-more-btn
+  ):focus-visible {
+  outline: 2px solid var(--ocal-ink);
+  outline-offset: 1px;
+}
+@container (max-width: 610px) {
+  .search-shortcut {
+    display: none;
+  }
+  .ocal-home-content .recents-toolbar {
+    padding: 14px;
+    gap: 10px;
+  }
+  .ocal-home-content .toolbar-filters {
+    flex-basis: 100%;
+  }
+  .ocal-home-content .quick-card {
+    padding: 12px 4px;
+    gap: 6px;
+    border-radius: 16px;
+  }
+  .ocal-home-toolbar {
+    gap: 10px;
+    margin-bottom: 18px;
+  }
+  .ocal-home-content h1 {
+    margin-bottom: 14px;
+  }
+  .ocal-home-content .recents {
+    margin-top: 18px;
+  }
+}
+@container (max-width: 480px) {
+  .ocal-open-file {
+    width: 100%;
+    min-height: 38px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .ocal-workbench :is(.nav-item, .filter-pill, .ocal-open-file, .recent-item, .file-search) {
+    transition:
+      background-color 140ms,
+      border-color 140ms,
+      box-shadow 140ms;
   }
 }

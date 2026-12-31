@@ -10,11 +10,13 @@
     <title>Ocal Office Update</title>
     <style>
       :root {
-        --accent: #2367ec;
-        --accent-hover: #1b58cf;
-        --text: #242424;
-        --text-muted: #878e96;
-        --border: #e3e6ea;
+        color-scheme: light dark;
+        --accent: var(--ocal-action, #2159dc);
+        --accent-hover: color-mix(in srgb, var(--accent) 84%, black);
+        --text: light-dark(#1a1d20, #f4f4f5);
+        --text-muted: light-dark(#535967, #b9bac6);
+        --card: light-dark(white, #222226);
+        --border: light-dark(#e3e6ea, #3a3a40);
       }
       * {
         margin: 0;
@@ -48,55 +50,70 @@
         height: 100%;
         display: flex;
         flex-direction: column;
-        background: #fff;
-        border-radius: 12px;
+        background: var(--card);
+        border-radius: 22px;
         border: 1px solid var(--border);
         overflow: hidden;
       }
       #hero {
-        background: linear-gradient(135deg, #3d7ff5, #1b58cf);
-        padding: 30px 0 24px;
-        display: flex;
-        flex-direction: column;
+        display: grid;
+        grid-template-columns: 116px minmax(0, 1fr);
         align-items: center;
-        gap: 12px;
+        gap: 16px;
+        padding: 26px 20px;
+        background: linear-gradient(
+          125deg,
+          color-mix(in srgb, var(--accent) 16%, var(--card)),
+          var(--card)
+        );
+        border-bottom: 1px solid var(--border);
       }
       #hero img {
-        width: 64px;
-        height: 64px;
-        border-radius: 14px;
-        box-shadow: 0 6px 18px rgba(0, 0, 0, 0.25);
+        width: 116px;
+        height: 116px;
+        object-fit: contain;
+        filter: drop-shadow(0 5px 5px #10184518);
+      }
+      #brand {
+        font-weight: 600;
+        font-size: 13px;
+        color: var(--text-muted);
       }
       #headline {
-        color: #fff;
-        font-size: 18px;
-        font-weight: 600;
-        letter-spacing: 0.02em;
+        font-size: 21px;
+        line-height: 1.17;
+        font-weight: 700;
+        letter-spacing: -0.4px;
+        margin: 6px 0 12px;
+        overflow-wrap: anywhere;
       }
       #versions {
         display: inline-flex;
         align-items: center;
         gap: 8px;
-        color: rgba(255, 255, 255, 0.92);
+        color: var(--text-muted);
+        flex-wrap: wrap;
         font-size: 13px;
       }
       #versions .chip {
-        background: rgba(255, 255, 255, 0.18);
+        background: var(--card);
         border-radius: 999px;
         padding: 2px 10px;
         font-variant-numeric: tabular-nums;
       }
       #versions .chip.new {
-        background: #fff;
-        color: var(--accent);
+        background: var(--accent);
+        color: white;
         font-weight: 600;
       }
       #body {
         flex: 1;
+        min-height: 0;
+        overflow-y: auto;
         display: flex;
         flex-direction: column;
         align-items: center;
-        justify-content: center;
+        justify-content: safe center;
         gap: 18px;
         padding: 22px 28px 20px;
       }
@@ -114,7 +131,8 @@
         width: 100%;
         height: 44px;
         border: none;
-        border-radius: 10px;
+        border-radius: 999px;
+        flex-shrink: 0;
         background: var(--accent);
         color: #fff;
         font-size: 15px;
@@ -135,14 +153,14 @@
         width: 100%;
         height: 8px;
         border-radius: 999px;
-        background: #edf1f7;
+        background: var(--border);
         overflow: hidden;
       }
       #progress .bar {
         height: 100%;
         width: 0;
         border-radius: 999px;
-        background: linear-gradient(90deg, #3d7ff5, #1b58cf);
+        background: var(--accent);
         transition: width 0.2s;
       }
       #progress .label {
@@ -165,23 +183,34 @@
       #later:hover {
         color: var(--text);
       }
+      @media (prefers-reduced-motion: reduce) {
+        #action,
+        #progress .bar {
+          transition: none;
+        }
+      }
     </style>
   </head>
   <body>
     <div id="card">
       <div id="hero">
-        <img src="./src/assets/app-icon.png" alt="Ocal Office" />
-        <div id="headline"></div>
-        <div id="versions">
-          <span class="chip" id="ver-current"></span>
-          <span>→</span>
-          <span class="chip new" id="ver-new"></span>
+        <img src="./src/assets/ollie.png" alt="" draggable="false" />
+        <div>
+          <div id="brand">Ocal Office</div>
+          <div id="headline"></div>
+          <div id="versions">
+            <span class="chip" id="ver-current"></span>
+            <span>→</span>
+            <span class="chip new" id="ver-new"></span>
+          </div>
         </div>
       </div>
       <div id="body">
-        <div id="desc"></div>
+        <div id="desc" role="status"></div>
         <div id="progress">
-          <div class="track"><div class="bar" id="bar"></div></div>
+          <div class="track" role="progressbar" aria-labelledby="progress-text">
+            <div class="bar" id="bar"></div>
+          </div>
           <div class="label"><span id="progress-text"></span><span id="percent"></span></div>
         </div>
         <button id="action"></button>

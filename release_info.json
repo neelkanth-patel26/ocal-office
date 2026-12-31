@@ -1,8 +1,8 @@
 {
-  "tag_name": "v0.12.65",
+  "tag_name": "v0.12.66",
   "target_commitish": "main",
-  "name": "Ocal Office v0.12.65",
-  "body": "## Ocal Office v0.12.65\n\n### What's New & Improved\n- **Updated App Icon & Installer Branding**: Refreshed app icons (`icon.ico`, `icon.icns`, `icon.png`, `installer_logo.bmp`, and SVG/PNG assets).\n- **UI & Glass Theme Polish**: Updated shell home, tab bar, settings, and Docs ribbon/AI glass styling.\n- **Account & Window Enhancements**: Updated Ocal account handling, about/auth windows, and title bar overlay.\n",
+  "name": "Ocal Office v0.12.66",
+  "body": "## Meet Ollie\n\nOur new owl mascot joins you in Windows setup and shows you how far your update has progressed.\n\n- Windows installs and updates now share a custom Inno Setup wizard.\n- Updates keep your installation folder and shortcut choices.\n- Updates you start show progress. Background installs stay quiet.",
   "draft": false,
   "prerelease": false
 }

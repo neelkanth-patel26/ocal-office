@@ -34,6 +34,15 @@ try {
     $tag = $releaseData.tag_name
     $version = (Get-Content $shellPkgPath -Raw | ConvertFrom-Json).version
 
+    if ($tag -ne "v$version") {
+        throw "Release tag $tag does not match the app version v$version."
+    }
+    $innoExe = Join-Path $PSScriptRoot "dist-inno\Ocal-Office-$version-Setup.exe"
+    if (-not (Test-Path -LiteralPath $innoExe -PathType Leaf)) {
+        throw "Missing $innoExe. Run npm run dist:win first."
+    }
+    $artifacts = @($innoExe)
+
     $headers = @{
         Authorization = "token $Token"
         Accept        = "application/vnd.github.v3+json"
@@ -56,28 +65,6 @@ try {
         $release = Invoke-RestMethod -Uri "https://api.github.com/repos/$owner/$repo/releases" -Method Post -Headers $headers -Body $rawJson -ContentType "application/json; charset=utf-8"
         $releaseId = $release.id
         Write-Output "New release created. ID: $releaseId"
-    }
-
-    $artifacts = @()
-    $innoExe = Join-Path $PSScriptRoot "dist-inno\Ocal-Office-$version-Setup.exe"
-    if (Test-Path $innoExe) { $artifacts += $innoExe }
-
-    $latestYml = Join-Path $PSScriptRoot "apps\shell\release\latest.yml"
-    if (Test-Path $latestYml) { $artifacts += $latestYml }
-
-    $nsisExes = Get-ChildItem (Join-Path $PSScriptRoot "apps\shell\release\*$version*.exe") -ErrorAction SilentlyContinue
-    if ($nsisExes) {
-        foreach ($f in $nsisExes) { $artifacts += $f.FullName }
-    }
-
-    $blockmaps = Get-ChildItem (Join-Path $PSScriptRoot "apps\shell\release\*$version*.blockmap") -ErrorAction SilentlyContinue
-    if ($blockmaps) {
-        foreach ($f in $blockmaps) { $artifacts += $f.FullName }
-    }
-
-    if ($artifacts.Count -eq 0) {
-        Write-Warning "No release artifacts found to upload. Run build-dist.ps1 or npm --workspace=@genoffice/shell run dist:win first."
-        exit 1
     }
 
     Add-Type -AssemblyName System.Net.Http

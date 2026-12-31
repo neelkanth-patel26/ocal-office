@@ -732,8 +732,11 @@ export function initAutoUpdater(
   // resources/package-type file and installs through DebUpdater). Prompting
   // those users to update manually — "Automatic update failed…" on a plain
   // check — because the updater never started is genoffice#2325.
-  const hasAppUpdateYml = process.platform === 'win32' && updateFeedBaseUrl() !== null
-  if (process.platform === 'win32' && !hasAppUpdateYml) {
+  // An Inno installation must keep using Inno even if a feed was baked
+  // into the Electron payload. Older Inno builds have no feed or marker.
+  const innoInstall = process.platform === 'win32' && process.resourcesPath &&
+    existsSync(path.join(process.resourcesPath, 'ocal-inno.txt'))
+  if (process.platform === 'win32' && (innoInstall || updateFeedBaseUrl() === null)) {
     initGitHubUpdater(getWindow, initialChannel, autoCheckEnabled, silentInstallEnabled)
     return
   }
@@ -1002,8 +1005,8 @@ export async function checkFromSettings() {
 
 function installerFor(release: GitHubRelease, version: string): GitHubAsset {
   const names = [
-    'Ocal-Office-' + version + '-' + process.arch + '-Setup.exe',
     'Ocal-Office-' + version + '-Setup.exe',
+    'Ocal-Office-' + version + '-' + process.arch + '-Setup.exe',
   ]
   const asset = names.map(name => release.assets?.find(a => a.name === name)).find(Boolean)
   const base = 'https://github.com/neelkanth-patel26/ocal-office/releases/download/'
@@ -1078,11 +1081,11 @@ async function downloadInstallerWithRetry(
 // Start Inno directly after Office's save prompts have completed.
 function spawnSilentInstaller(installerPath: string, relaunch: boolean): void {
   const child = spawn(installerPath, [
-    '/SILENT', '/SUPPRESSMSGBOXES', '/NORESTART', '/UPDATE=1',
+    relaunch ? '/SILENT' : '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART', '/UPDATE=1',
     '/DIR=' + path.dirname(process.execPath),
     '/LOG=' + path.join(app.getPath('temp'), 'ocal-office-inno-update.log'),
     ...(relaunch ? ['/RELAUNCH=1'] : []),
-  ], { detached: true, stdio: 'ignore', windowsHide: true })
+  ], { detached: true, stdio: 'ignore', windowsHide: !relaunch })
   child.on('error', err => log('Installer launch failed:', err))
   child.unref()
 }

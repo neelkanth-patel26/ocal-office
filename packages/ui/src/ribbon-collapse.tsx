@@ -19,6 +19,8 @@
  */
 import { useCallback, useEffect, useRef, useState, type MouseEvent, type RefObject } from 'react'
 
+import { scrollRibbonOnWheel } from './ribbon-wheel'
+
 const IS_MAC = typeof navigator !== 'undefined' && navigator.platform.toLowerCase().includes('mac')
 
 export const RIBBON_TOGGLE_SHORTCUT = IS_MAC ? '⌥⌘R' : 'Ctrl+F1'
@@ -128,6 +130,12 @@ export function useRibbonCollapse(
         : 'full',
   )
   const rootRef = useRef<HTMLDivElement | null>(null)
+  // A non-passive listener lets a vertical mouse wheel pan overflowing commands.
+  // Delegate from the window since editors can replace the entire ribbon.
+  useEffect(() => {
+    window.addEventListener('wheel', scrollRibbonOnWheel, { passive: false })
+    return () => window.removeEventListener('wheel', scrollRibbonOnWheel)
+  }, [])
   const collapsed = density === 'collapsed'
   const densityRef = useRef(density)
   densityRef.current = density

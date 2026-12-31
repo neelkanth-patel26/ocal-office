@@ -331,7 +331,13 @@ import type {
   FileSearchRerank,
   FileSearchSettings,
 } from '../shared/home-api'
-import { CSV_IMPORT_LIMIT_CHOICES_MB, HOME_CHANNELS } from '../shared/home-api'
+import {
+  CSV_IMPORT_LIMIT_CHOICES_MB,
+  HOME_CHANNELS,
+  UI_ACCENTS,
+  isUiAccent,
+  type UiAccent,
+} from '../shared/home-api'
 import { csvImportLimitMb } from './csv-import-limit'
 import {
   normalizeAiPanelPrefs,
@@ -4297,6 +4303,36 @@ function installGrantRelease(): void {
   })
 }
 
+let currentAccent: UiAccent = 'blue'
+
+function applyAccentTo(contents: Electron.WebContents): void {
+  if (contents.isDestroyed()) return
+  // Only the fixed palette value crosses into the renderer. Paper colors are independent.
+  const color = UI_ACCENTS[currentAccent]
+  void contents
+    .executeJavaScript(`document.documentElement.style.setProperty('--ocal-action', '${color}')`)
+    .catch(() => {
+      // A closing tab can disappear before the update arrives.
+    })
+}
+
+function installUiAccent(): void {
+  const saved = readAppSettings(APP_SETTINGS_PATH()).accent
+  currentAccent = isUiAccent(saved) ? saved : 'blue'
+  app.on('web-contents-created', (_event, contents) => {
+    contents.on('dom-ready', () => applyAccentTo(contents))
+  })
+  for (const wc of webContents.getAllWebContents()) applyAccentTo(wc)
+  ipcMain.handle(HOME_CHANNELS.getAccent, () => currentAccent)
+  ipcMain.handle(HOME_CHANNELS.setAccent, (_event, accent: unknown) => {
+    if (!isUiAccent(accent)) throw new Error('Invalid accent.')
+    if (accent === currentAccent) return
+    writeAppSetting(APP_SETTINGS_PATH(), 'accent', accent)
+    currentAccent = accent
+    for (const wc of webContents.getAllWebContents()) applyAccentTo(wc)
+  })
+}
+
 function installUiScale(): void {
   currentUiScale = readUiScale(APP_SETTINGS_PATH())
   app.on('web-contents-created', (_event, contents) => {
@@ -7899,6 +7935,7 @@ app.whenReady().then(async () => {
   })
   installGrantRelease()
   installUiScale()
+  installUiAccent()
   createShellWindow()
   // deferred to ready: labels need currentLang(), which reads app.getLocale()
   installBackToHomeItems()

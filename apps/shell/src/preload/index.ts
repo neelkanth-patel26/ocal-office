@@ -34,7 +34,7 @@ import type {
   FileSearchSettings,
 } from '../shared/home-api'
 import type { ProjectApi } from '@genoffice/project-store'
-import { HOME_CHANNELS } from '../shared/home-api'
+import { HOME_CHANNELS, isUiAccent } from '../shared/home-api'
 import { INTEGRATIONS_CHANNELS } from '../shared/integrations-api'
 import type {
   IntegrationsApi,
@@ -438,6 +438,14 @@ const homeApi: HomeApi = {
     if (theme !== 'light' && theme !== 'dark' && theme !== 'system')
       throw new Error('Invalid theme.')
     await ipcRenderer.invoke(HOME_CHANNELS.setTheme, theme)
+  },
+  async getAccent() {
+    const value: unknown = await ipcRenderer.invoke(HOME_CHANNELS.getAccent)
+    return isUiAccent(value) ? value : 'blue'
+  },
+  async setAccent(accent) {
+    if (!isUiAccent(accent)) throw new Error('Invalid accent.')
+    await ipcRenderer.invoke(HOME_CHANNELS.setAccent, accent)
   },
   async getDocumentTheme() {
     const result: unknown = await ipcRenderer.invoke(HOME_CHANNELS.getDocumentTheme)

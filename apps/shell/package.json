@@ -1,7 +1,7 @@
 {
   "name": "@genoffice/shell",
   "productName": "Ocal Office",
-  "version": "0.12.65",
+  "version": "0.12.66",
   "license": "Apache-2.0",
   "homepage": "https://github.com/neelkanth-patel26/ocal-office",
   "private": true,
@@ -16,7 +16,7 @@
     "typecheck": "tsc --noEmit",
     "start": "electron-vite build && electron .",
     "dist:mac": "npm run notices && electron-vite build && electron-builder --mac",
-    "dist:win": "npm run notices && electron-vite build && electron-builder --win",
+    "dist:win": "powershell.exe -NoProfile -File ../../build-dist.ps1",
     "dist:linux": "npm run notices && electron-vite build && electron-builder --linux",
     "build-inno": "powershell -ExecutionPolicy Bypass -File ../../build-dist.ps1",
     "deploy-release": "powershell -ExecutionPolicy Bypass -File ../../deploy_release.ps1"

@@ -1,22 +1,22 @@
-/* Settings shares the launcher's ice palette in explicit and system themes. */
+/* Settings shares the launcher's Ocal palette in explicit and system themes. */
 .set-overlay {
   --st-overlay: light-dark(#00000040, #00000099);
   background: var(--st-overlay);
 }
 .set-dialog {
-  --st-bg: light-dark(#ffffff, #212121);
-  --st-side: var(--ice-panel);
+  --st-bg: var(--ocal-frame);
+  --st-side: var(--ocal-card);
   --st-line: light-dark(#e7e7e7, #ffffff24);
   --st-text: var(--text-primary);
   --st-muted: var(--text-secondary);
   --st-hover: light-dark(#f3f3f3, #404040);
-  --st-seg: var(--ice-panel);
-  --st-seg-on: var(--ice-selection);
+  --st-seg: var(--ocal-card);
+  --st-seg-on: var(--ocal-tint);
   --st-pill: light-dark(#f1f1f1, #414141);
   --st-pill-hover: light-dark(#e5e5e5, #505050);
-  --st-nav-on: linear-gradient(125deg, var(--ice-highlight), var(--ice-action));
+  --st-nav-on: var(--ocal-action);
   --st-field: light-dark(#ffffffeb, #141414cc);
-  --st-card: light-dark(#ffffffad, #292929cc);
+  --st-card: var(--ocal-card);
   --st-knob-off: light-dark(#858585, #656565);
   --st-tint: color-mix(in srgb, var(--accent) 16%, transparent);
   --st-r: 15px;
@@ -25,11 +25,9 @@
   width: min(1024px, calc(100vw - 48px));
   height: min(80vh, 820px);
   min-height: min(520px, 90vh);
-  border: 1px solid var(--ice-edge);
+  border: 1px solid var(--ocal-line);
   border-radius: 22px;
-  backdrop-filter: var(--ice-blur);
-  background: linear-gradient(var(--st-wash), var(--st-wash)), var(--ice-wallpaper);
-  --st-wash: color-mix(in srgb, var(--st-bg) 56%, transparent);
+  background: var(--st-bg);
   color: var(--st-text);
   box-shadow: var(--shadow-modal-strong);
 }
@@ -70,7 +68,7 @@
   width: 216px;
   padding: 24px 12px 12px;
   overflow-y: auto;
-  border-inline-end: 1px solid var(--ice-edge);
+  border-inline-end: 1px solid var(--ocal-line);
   gap: 5px;
   background: var(--st-side);
 }
@@ -87,7 +85,7 @@
   min-height: 39px;
   flex-shrink: 0;
   padding: 7px 10px;
-  border-radius: 11px;
+  border-radius: 100px;
   font-size: 13.5px;
   font-weight: 400;
   line-height: 20px;
@@ -114,12 +112,12 @@
   outline: none;
 }
 .set-dialog .set-nav > .set-nav-item:focus-visible {
-  outline: 2px solid var(--ice-ink);
+  outline: 2px solid var(--ocal-ink);
   outline-offset: 2px;
 }
 .set-dialog .set-nav > .fx-indicator {
-  border-radius: 11px;
-  box-shadow: 0 4px 12px var(--ice-shadow);
+  border-radius: 100px;
+  box-shadow: 0 4px 12px #0001;
   background: var(--st-nav-on);
 }
 .set-nav-account {
@@ -180,10 +178,10 @@
   gap: 18px;
   margin: 20px 0 0;
   padding: 24px;
-  border: 1px solid var(--ice-edge);
+  border: 1px solid var(--ocal-line);
   border-radius: 18px;
-  background: linear-gradient(105deg, var(--st-bg) 35%, var(--ice-panel)), var(--ice-wallpaper);
-  box-shadow: var(--ice-elevation);
+  background: var(--st-card);
+  box-shadow: var(--ocal-shadow);
   overflow-wrap: anywhere;
 }
 .set-identity strong {
@@ -199,7 +197,7 @@
   border-radius: 17px;
   background: var(--st-nav-on);
   color: var(--accent-text);
-  box-shadow: 0 5px 14px var(--ice-shadow);
+  box-shadow: 0 5px 14px #0001;
 }
 .set-identity-icon svg {
   width: 28px;
@@ -224,8 +222,7 @@
   margin: 0;
   padding: 24px 0 10px;
   border-bottom: 0;
-  background: color-mix(in srgb, var(--st-bg) 85%, transparent);
-  backdrop-filter: var(--ice-blur);
+  background: var(--st-bg);
 }
 .set-dialog .set-pane-head .set-pane-title {
   margin: 0;
@@ -373,7 +370,7 @@
   color: var(--accent-text);
 }
 .set-dialog .set-btn.primary:hover:not(:disabled) {
-  background: var(--ice-action);
+  background: var(--ocal-action);
 }
 .set-dialog .set-btn.danger {
   background: var(--danger-bg);
@@ -725,4 +722,38 @@
     padding: 16px;
     gap: 12px;
   }
+}
+
+.set-accents {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 10px;
+  padding: 4px;
+}
+.set-accents input[type='radio'] {
+  appearance: none;
+  display: grid;
+  place-content: center;
+  width: 26px;
+  height: 26px;
+  margin: 0;
+  border: 0;
+  border-radius: 50%;
+  cursor: pointer;
+}
+.set-accents input:checked {
+  box-shadow: 0 0 0 2px var(--st-card), 0 0 0 4px var(--ocal-ink);
+}
+.set-accents input:checked::before {
+  content: '';
+  width: 5px;
+  height: 10px;
+  border: solid white;
+  border-width: 0 2px 2px 0;
+  transform: translateY(-1px) rotate(45deg);
+}
+.set-accents input:focus-visible {
+  outline: 2px solid var(--text-primary);
+  outline-offset: 5px;
 }

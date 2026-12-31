@@ -274,7 +274,7 @@ export function Ribbon(p: Props) {
               <div className="ribbon-group-items">
                 <button
                   type="button"
-                  className={`rb-big ai-entry${p.aiOpen ? ' active' : ''}`}
+                  className={`rb-big ai-entry ai-toggle ${p.aiOpen ? ' active' : ''}`}
               data-tip={t('aiOpenAssistant')}
               aria-pressed={p.aiOpen}
               disabled={off}

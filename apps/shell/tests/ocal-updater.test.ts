@@ -79,7 +79,7 @@ it('uses one release request and only starts verified Inno setup on confirmed qu
   once.mock.calls[0][1]()
   expect(spawn).toHaveBeenCalledWith(
     expect.stringContaining(name),
-    expect.arrayContaining(['/SILENT', '/RELAUNCH=1']),
+    expect.arrayContaining(['/SILENT', '/UPDATE=1', '/RELAUNCH=1']),
     expect.objectContaining({ detached: true }),
   )
   expect(readFileSync(spawn.mock.calls[0][0], 'utf8')).toBe('test')
@@ -130,6 +130,7 @@ it('checks at startup and installs on exit without reopening when silent updates
   expect(show).not.toHaveBeenCalled()
   expect(quit).not.toHaveBeenCalled()
   once.mock.calls[0][1]()
+  expect(spawn.mock.calls[0][1]).toContain('/VERYSILENT')
   expect(spawn.mock.calls[0][1]).not.toContain('/RELAUNCH=1')
 })
 it('ignores the previous channel when its request finishes after a channel switch', async () => {

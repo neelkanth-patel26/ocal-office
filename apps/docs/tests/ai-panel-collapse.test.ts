@@ -93,8 +93,9 @@ describe('AiPanel collapse', () => {
     expect(container.querySelector('.ai-input-box textarea')).toBeNull()
     const rail = container.querySelector('.ai-rail')
     expect(rail).not.toBeNull()
-    // the rail carries its own vertical label, not only the hover tip
-    expect(rail!.querySelector('.ai-rail-text')?.textContent).toBe(t('appExpandAiPanel'))
+    expect(rail!.getAttribute('aria-label')).toBe(t('appExpandAiPanel'))
+    expect(rail!.getAttribute('data-tip')).toBe(t('appExpandAiPanel'))
+    expect(rail!.querySelector('svg')).not.toBeNull()
 
     // expand: the draft is still there
     act(() => root.render(createElement(AiPanel, panelProps(editor, { open: true }))))

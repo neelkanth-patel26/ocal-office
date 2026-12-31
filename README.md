@@ -14,7 +14,9 @@ npm run build:all
 npm start
 ```
 
-Use `npm run dev` for development with live reload. Build a Windows installer with `npm run dist:win`. Installer outputs are written to `apps/shell/release` by default.
+Use `npm run dev` for development with live reload. On Windows, install Inno Setup 6 and run `npm run dist:win` to build `dist-inno/Ocal-Office-<version>-Setup.exe`. This installer handles both new installs and in-place updates. The build leaves earlier versions in place and does not publish a release.
+
+The [transparent Ollie mascot](apps/shell/src/renderer/src/assets/ollie.png) is used for marketing and the update dialog. The wizard uses [a white-background bitmap](apps/shell/build/ollie.bmp).
 
 ## Fork details
 

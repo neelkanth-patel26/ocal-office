@@ -42,6 +42,7 @@ function render(state: UpdateUiState): void {
       progress.style.display = 'flex'
       action.style.display = 'none'
       const pct = Math.max(0, Math.min(100, Math.round(state.percent)))
+      bar.parentElement?.setAttribute('aria-valuenow', String(pct))
       bar.style.width = `${pct}%`
       progressText.textContent = s.downloading
       percentText.textContent = `${pct}%`

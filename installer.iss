@@ -1,12 +1,14 @@
-; ============================================================
+﻿; ============================================================
 ;  Ocal Office - Inno Setup 6 Installer
-;  Version  : 0.12.65
+;  Version  : 0.12.66
 ;  Builder  : Gaming Network Studio
 ;  Compiler : Inno Setup 6
 ; ============================================================
 
 #define MyAppName "Ocal Office"
-#define MyAppVersion "0.12.65"
+#ifndef MyAppVersion
+  #define MyAppVersion "0.12.66"
+#endif
 #define MyAppPublisher "Gaming Network Studio"
 #define MyAppURL "https://github.com/neelkanth-patel26/ocal-office"
 #define MyAppExeName "Ocal Office.exe"
@@ -26,7 +28,7 @@ DefaultGroupName={#MyAppName}
 OutputDir=dist-inno
 OutputBaseFilename=Ocal-Office-{#MyAppVersion}-Setup
 SetupIconFile=apps\shell\build\icon.ico
-Compression=lzma2/ultra64
+Compression=lzma2/normal
 LZMAUseSeparateProcess=yes
 SolidCompression=yes
 DiskSpanning=no
@@ -44,6 +46,12 @@ VersionInfoDescription={#MyAppName} Installer
 VersionInfoProductName={#MyAppName}
 VersionInfoProductVersion={#MyAppVersion}
 WizardStyle=modern
+DisableWelcomePage=no
+DisableFinishedPage=no
+UsePreviousAppDir=yes
+UsePreviousTasks=yes
+UsePreviousSetupType=yes
+RestartApplications=no
 ShowLanguageDialog=no
 CloseApplications=yes
 RestartIfNeededByRun=no
@@ -76,6 +84,9 @@ ReleaseNotes=View release notes
 Type: files; Name: "{app}\GenOffice.exe"
 
 [Files]
+; Load the welcome art before the large solid archive.
+Source: "apps\shell\build\ollie.bmp"; Flags: dontcopy
+Source: "apps\shell\build\ocal-inno.txt"; DestDir: "{app}\resources"; Flags: ignoreversion
 ; Core executable
 Source: "apps\shell\release\win-unpacked\Ocal Office.exe"; DestDir: "{app}"; Flags: ignoreversion; Components: core
 ; All supporting Electron runtime files
@@ -92,7 +103,6 @@ Source: "apps\shell\build\json.ico"; DestDir: "{app}"; Flags: ignoreversion; Com
 Source: "apps\shell\build\html.ico"; DestDir: "{app}"; Flags: ignoreversion; Components: fileassoc
 Source: "apps\shell\build\pdf.ico";  DestDir: "{app}"; Flags: ignoreversion; Components: pdfviewer
 Source: "apps\shell\build\installer_logo.bmp"; DestDir: "{app}"; Flags: ignoreversion uninsneveruninstall
-Source: "apps\shell\build\installer_logo.bmp"; Flags: dontcopy
 Source: "LICENSE"; Flags: dontcopy
 
 ; ── Shortcuts ───────────────────────────────────────────────
@@ -257,7 +267,7 @@ Type: filesandordirs; Name: "{userappdata}\Ocal Office"
 Type: filesandordirs; Name: "{localappdata}\Ocal Office"
 Type: files;          Name: "{autodesktop}\Ocal Office.lnk"
 Type: files;          Name: "{autoprograms}\Ocal Office.lnk"
-Type: filesandordirs; Name: "{app}"
+Type: dirifempty; Name: "{app}"
 
 [Code]
 function DwmSetWindowAttribute(hWnd: HWND; dwAttribute: DWORD; var pvAttribute: DWORD; cbAttribute: DWORD): HRESULT; external 'DwmSetWindowAttribute@dwmapi.dll stdcall delayload';
@@ -290,6 +300,7 @@ var
   PnlFinished: TPanel;
   PnlTerms: TPanel;
 
+  Updating: Boolean;
   ImgLogo: TBitmapImage;
   LblBrandTitle: TLabel;
   LblBrandSub: TLabel;
@@ -361,7 +372,7 @@ begin
   if ChkAllUsers.Checked then
     EditPath.Text := ExpandConstant('{commonpf}\Ocal Office')
   else
-    EditPath.Text := ExpandConstant('{autopf}\Ocal Office');
+    EditPath.Text := WizardForm.DirEdit.Text;
 end;
 
 procedure BtnToggleOptionsClick(Sender: TObject);
@@ -440,7 +451,7 @@ begin
     LblTermsSub.Caption := 'On-device document processing, optional AI workspace controls, and privacy guarantees.'
   else
   begin
-    LblTermsSub.Caption := 'Official Apache 2.0 license terms and third-party notices.';
+    LblTermsSub.Caption := 'Ocal Office license from Gaming Network Studio.';
     WizardForm.LicenseMemo.Show;
   end;
 end;
@@ -554,6 +565,13 @@ procedure BtnInstallClick(Sender: TObject);
 var
   Comps, Tasks: string;
 begin
+  PnlTerms.Hide;
+  if Updating then
+  begin
+    // Preserve the prior installation's path, components and shortcuts.
+    WizardForm.NextButton.OnClick(WizardForm.NextButton);
+    Exit;
+  end;
   WizardForm.DirEdit.Text := EditPath.Text;
 
   // Sync components
@@ -605,7 +623,7 @@ end;
 
 function IsUpdateMode(): Boolean;
 begin
-  Result := (ExpandConstant('{param:UPDATE|0}') = '1') or WizardSilent();
+  Result := Updating;
 end;
 
 procedure CurInstallProgressChanged(CurProgress, MaxProgress: Integer);
@@ -615,8 +633,8 @@ var
 begin
   if MaxProgress > 0 then
   begin
-    Pct := (CurProgress * 100) div MaxProgress;
-    NewW := (PnlProgressTrack.Width * CurProgress) div MaxProgress;
+    Pct := Round(100.0 * CurProgress / MaxProgress);
+    NewW := Round(1.0 * PnlProgressTrack.Width * CurProgress / MaxProgress);
     if NewW > PnlProgressTrack.Width then
       NewW := PnlProgressTrack.Width;
     PnlProgressFill.Width := NewW;
@@ -639,20 +657,22 @@ begin
   else if CurPageID = wpInstalling then
   begin
     PnlWelcome.Hide;
+    PnlTerms.Hide;
     PnlOptionsBorder.Hide;
     PnlInstalling.Show;
     PnlFinished.Hide;
-    WizardForm.ClientHeight := ScaleY(140);
+    WizardForm.ClientHeight := ScaleY(176);
     PnlMain.Height := WizardForm.ClientHeight;
     PnlInstalling.Height := WizardForm.ClientHeight;
   end
   else if CurPageID = wpFinished then
   begin
     PnlWelcome.Hide;
+    PnlTerms.Hide;
     PnlOptionsBorder.Hide;
     PnlInstalling.Hide;
     PnlFinished.Show;
-    WizardForm.ClientHeight := ScaleY(160);
+    WizardForm.ClientHeight := ScaleY(176);
     PnlMain.Height := WizardForm.ClientHeight;
     PnlFinished.Height := WizardForm.ClientHeight;
   end;
@@ -675,6 +695,8 @@ var
   PnlSeparator: TPanel;
 begin
   OptionsVisible := False;
+  Updating := (ExpandConstant('{param:UPDATE|0}') = '1') or
+    FileExists(AddBackslash(WizardForm.DirEdit.Text) + '{#MyAppExeName}');
 
   if IsUpdateMode() then
     WizardForm.Caption := 'Ocal Office Update'
@@ -714,15 +736,15 @@ begin
   PnlWelcome.Color := clWhite;
   PnlWelcome.BevelOuter := bvNone;
 
-  ExtractTemporaryFile('installer_logo.bmp');
-  LogoPath := ExpandConstant('{tmp}\installer_logo.bmp');
+  ExtractTemporaryFile('ollie.bmp');
+  LogoPath := ExpandConstant('{tmp}\ollie.bmp');
 
   // Logo — left-aligned hero mark
   if FileExists(LogoPath) then
   begin
     ImgLogo := TBitmapImage.Create(WizardForm);
     ImgLogo.Parent := PnlWelcome;
-    ImgLogo.SetBounds(ScaleX(32), ScaleY(24), ScaleX(56), ScaleY(56));
+    ImgLogo.SetBounds(ScaleX(26), ScaleY(6), ScaleX(88), ScaleY(88));
     ImgLogo.Stretch := True;
     ImgLogo.Bitmap.LoadFromFile(LogoPath);
   end;
@@ -735,28 +757,28 @@ begin
   LblBrandTitle.Font.Size := 22;
   LblBrandTitle.Font.Color := COLOR_TEXT;
   LblBrandTitle.Font.Style := [fsBold];
-  LblBrandTitle.Left := ScaleX(104);
+  LblBrandTitle.Left := ScaleX(128);
   LblBrandTitle.Top := ScaleY(18);
 
   // Tagline
   LblBrandSub := TLabel.Create(WizardForm);
   LblBrandSub.Parent := PnlWelcome;
-  LblBrandSub.Caption := 'Docs, Sheets, Slides & AI Workspace';
+  LblBrandSub.Caption := 'Docs, Sheets, Slides, PDF and more';
   LblBrandSub.Font.Name := 'Segoe UI';
   LblBrandSub.Font.Size := 10;
   LblBrandSub.Font.Color := COLOR_MUTED;
-  LblBrandSub.Left := ScaleX(106);
+  LblBrandSub.Left := ScaleX(129);
   LblBrandSub.Top := ScaleY(50);
 
   // Version badge
   LblVersion := TLabel.Create(WizardForm);
   LblVersion.Parent := PnlWelcome;
-  LblVersion.Caption := 'Version {#MyAppVersion}  •  By: Gaming Network Studio';
+  LblVersion.Caption := 'Version {#MyAppVersion}  •  Gaming Network Studio';
   LblVersion.Font.Name := 'Segoe UI';
   LblVersion.Font.Size := 8;
   LblVersion.Font.Color := COLOR_ACCENT;
   LblVersion.Font.Style := [fsBold];
-  LblVersion.Left := ScaleX(106);
+  LblVersion.Left := ScaleX(129);
   LblVersion.Top := ScaleY(72);
 
   // Horizontal Separator
@@ -791,7 +813,7 @@ begin
 
   LblLegal2 := TLabel.Create(WizardForm);
   LblLegal2.Parent := PnlWelcome;
-  LblLegal2.Caption := '(Apache 2.0) and Local-First Privacy Commitments.';
+  LblLegal2.Caption := 'Review the license and privacy details below.';
   LblLegal2.Font.Name := 'Segoe UI';
   LblLegal2.Font.Size := 8;
   LblLegal2.Font.Color := COLOR_MUTED;
@@ -813,6 +835,14 @@ begin
   BtnToggleOptions.Left := ScaleX(32);
   BtnToggleOptions.Top := ScaleY(208);
   BtnToggleOptions.OnClick := @BtnToggleOptionsClick;
+  if Updating then
+  begin
+    LblBrandTitle.Caption := 'Update Ocal Office';
+    LblBrandSub.Caption := 'Keep your settings and shortcuts.';
+    BtnInstall.Caption := 'Accept and Update';
+    BtnToggleOptions.Hide;
+    LblLegal.Caption := 'By clicking "Accept and Update", you agree to the Ocal Office License Agreement.';
+  end;
 
   BtnViewTermsTopLink := TLabel.Create(WizardForm);
   BtnViewTermsTopLink.Parent := PnlWelcome;
@@ -856,7 +886,7 @@ begin
 
   EditPath := TNewEdit.Create(WizardForm);
   EditPath.Parent := PnlOptions;
-  EditPath.Text := ExpandConstant('{autopf}\Ocal Office');
+  EditPath.Text := WizardForm.DirEdit.Text;
   EditPath.Font.Name := 'Segoe UI';
   EditPath.Font.Size := 9;
   EditPath.SetBounds(ScaleX(16), ScaleY(34), ScaleX(388), ScaleY(26));
@@ -941,7 +971,8 @@ begin
   ChkAllUsers := TNewCheckBox.Create(WizardForm);
   ChkAllUsers.Parent := PnlOptions;
   ChkAllUsers.Caption := 'Install for all users';
-  ChkAllUsers.Checked := False;
+  ChkAllUsers.Checked := IsAdminInstallMode;
+  ChkAllUsers.Enabled := False;
   ChkAllUsers.Font.Name := 'Segoe UI';
   ChkAllUsers.Font.Size := 9;
   ChkAllUsers.Font.Style := [fsBold];
@@ -952,7 +983,7 @@ begin
 
   LblAllUsersSub := TLabel.Create(WizardForm);
   LblAllUsersSub.Parent := PnlOptions;
-  LblAllUsersSub.Caption := 'System-wide install (Program Files)';
+  LblAllUsersSub.Caption := 'Use /ALLUSERS for system-wide setup';
   LblAllUsersSub.Font.Name := 'Segoe UI';
   LblAllUsersSub.Font.Size := 8;
   LblAllUsersSub.Font.Color := COLOR_HINT;
@@ -1043,8 +1074,8 @@ begin
     'Full native support for DOCX, XLSX, PPTX, PDF, Markdown, and CSV with hardware-accelerated rendering and calculation.');
 
   CreateFeatureCard(PnlViewHighlights, 0, ScaleY(128), ScaleX(247), ScaleY(120),
-    'APACHE 2.0 LICENSE', 'Personal & Commercial',
-    'Free to install and use across your desktop and laptop devices for personal work and commercial productivity without seat fees.');
+    'OCAL OFFICE LICENSE', 'Usage terms',
+    'Read the full license for permitted uses, ownership and distribution terms.');
 
   CreateFeatureCard(PnlViewHighlights, ScaleX(257), ScaleY(128), ScaleX(247), ScaleY(120),
     'OCAL AI WORKSPACE', 'Private & On-Demand',
@@ -1066,7 +1097,7 @@ begin
   LblBanner := TLabel.Create(WizardForm);
   LblBanner.Parent := BannerInner;
   LblBanner.ShowAccelChar := False;
-  LblBanner.Caption := 'Apache 2.0 Licensed  •  Local-First Architecture  •  Uninstall Anytime';
+  LblBanner.Caption := 'Ocal Office  •  Gaming Network Studio';
   LblBanner.Font.Name := 'Segoe UI';
   LblBanner.Font.Size := 8;
   LblBanner.Font.Style := [fsBold];
@@ -1142,7 +1173,7 @@ begin
 
   BtnAcceptFromTerms := TNewButton.Create(WizardForm);
   BtnAcceptFromTerms.Parent := PnlTerms;
-  BtnAcceptFromTerms.Caption := 'Accept and Install';
+  BtnAcceptFromTerms.Caption := BtnInstall.Caption;
   BtnAcceptFromTerms.Font.Name := 'Segoe UI';
   BtnAcceptFromTerms.Font.Size := 10;
   BtnAcceptFromTerms.Font.Style := [fsBold];
@@ -1163,7 +1194,7 @@ begin
   begin
     ImgInstallLogo := TBitmapImage.Create(WizardForm);
     ImgInstallLogo.Parent := PnlInstalling;
-    ImgInstallLogo.SetBounds(ScaleX(32), ScaleY(28), ScaleX(48), ScaleY(48));
+    ImgInstallLogo.SetBounds(ScaleX(18), ScaleY(22), ScaleX(130), ScaleY(130));
     ImgInstallLogo.Stretch := True;
     ImgInstallLogo.Bitmap.LoadFromFile(LogoPath);
   end;
@@ -1178,20 +1209,20 @@ begin
   LblInstallTitle.Font.Size := 16;
   LblInstallTitle.Font.Color := COLOR_TEXT;
   LblInstallTitle.Font.Style := [fsBold];
-  LblInstallTitle.Left := ScaleX(96);
-  LblInstallTitle.Top := ScaleY(26);
+  LblInstallTitle.Left := ScaleX(166);
+  LblInstallTitle.Top := ScaleY(39);
 
   LblInstallStatus := TLabel.Create(WizardForm);
   LblInstallStatus.Parent := PnlInstalling;
   if IsUpdateMode() then
     LblInstallStatus.Caption := 'Updating Ocal Office to v{#MyAppVersion}...'
   else
-    LblInstallStatus.Caption := 'Extracting Ocal Office files and configuring features...';
+    LblInstallStatus.Caption := 'Preparing Ocal Office files...';
   LblInstallStatus.Font.Name := 'Segoe UI';
   LblInstallStatus.Font.Color := COLOR_MUTED;
   LblInstallStatus.Font.Size := 9;
-  LblInstallStatus.Left := ScaleX(98);
-  LblInstallStatus.Top := ScaleY(54);
+  LblInstallStatus.Left := ScaleX(167);
+  LblInstallStatus.Top := ScaleY(79);
   LblInstallStatus.Width := ScaleX(360);
 
   LblProgressPct := TLabel.Create(WizardForm);
@@ -1202,12 +1233,12 @@ begin
   LblProgressPct.Font.Size := 9;
   LblProgressPct.Font.Style := [fsBold];
   LblProgressPct.Alignment := taRightJustify;
-  LblProgressPct.SetBounds(ScaleX(468), ScaleY(54), ScaleX(60), ScaleY(18));
+  LblProgressPct.SetBounds(ScaleX(468), ScaleY(79), ScaleX(60), ScaleY(18));
 
   // Modern Progress Bar
   PnlProgressTrack := TPanel.Create(WizardForm);
   PnlProgressTrack.Parent := PnlInstalling;
-  PnlProgressTrack.SetBounds(ScaleX(32), ScaleY(92), ScaleX(496), ScaleY(6));
+  PnlProgressTrack.SetBounds(ScaleX(167), ScaleY(110), ScaleX(361), ScaleY(8));
   PnlProgressTrack.Color := $00E2E8F0;
   PnlProgressTrack.BevelOuter := bvNone;
 
@@ -1231,29 +1262,29 @@ begin
   begin
     ImgFinishLogo := TBitmapImage.Create(WizardForm);
     ImgFinishLogo.Parent := PnlFinished;
-    ImgFinishLogo.SetBounds(ScaleX(32), ScaleY(24), ScaleX(52), ScaleY(52));
+    ImgFinishLogo.SetBounds(ScaleX(18), ScaleY(22), ScaleX(130), ScaleY(130));
     ImgFinishLogo.Stretch := True;
     ImgFinishLogo.Bitmap.LoadFromFile(LogoPath);
   end;
 
   LblFinishedTitle := TLabel.Create(WizardForm);
   LblFinishedTitle.Parent := PnlFinished;
-  LblFinishedTitle.Caption := 'Installation Complete';
+  LblFinishedTitle.Caption := 'Ocal Office is ready';
   LblFinishedTitle.Font.Name := 'Segoe UI';
   LblFinishedTitle.Font.Size := 18;
   LblFinishedTitle.Font.Color := COLOR_TEXT;
   LblFinishedTitle.Font.Style := [fsBold];
-  LblFinishedTitle.Left := ScaleX(100);
+  LblFinishedTitle.Left := ScaleX(166);
   LblFinishedTitle.Top := ScaleY(22);
 
   LblFinishedSub := TLabel.Create(WizardForm);
   LblFinishedSub.Parent := PnlFinished;
-  LblFinishedSub.Caption := 'Ocal Office has been successfully installed and is ready to use.';
+  LblFinishedSub.Caption := 'Version {#MyAppVersion} is installed.';
   LblFinishedSub.Font.Name := 'Segoe UI';
   LblFinishedSub.Font.Color := COLOR_MUTED;
   LblFinishedSub.Font.Size := 9;
-  LblFinishedSub.Left := ScaleX(100);
-  LblFinishedSub.Top := ScaleY(52);
+  LblFinishedSub.Left := ScaleX(167);
+  LblFinishedSub.Top := ScaleY(60);
 
   BtnFinishLaunch := TNewButton.Create(WizardForm);
   BtnFinishLaunch.Parent := PnlFinished;
@@ -1261,7 +1292,7 @@ begin
   BtnFinishLaunch.Font.Name := 'Segoe UI';
   BtnFinishLaunch.Font.Size := 11;
   BtnFinishLaunch.Font.Style := [fsBold];
-  BtnFinishLaunch.SetBounds(ScaleX(100), ScaleY(88), ScaleX(240), ScaleY(40));
+  BtnFinishLaunch.SetBounds(ScaleX(167), ScaleY(96), ScaleX(276), ScaleY(40));
   BtnFinishLaunch.OnClick := @BtnFinishLaunchClick;
 end;
 

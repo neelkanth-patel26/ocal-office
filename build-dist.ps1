@@ -12,11 +12,8 @@ Push-Location $PSScriptRoot
 $version = (Get-Content "apps\shell\package.json" | ConvertFrom-Json).version
 Write-Host "--- Ocal Office v$version Build ---" -ForegroundColor Cyan
 
-# 1. Directory Cleanup
-Write-Host "[1/4] Cleaning build artifacts..." -ForegroundColor Gray
-if (Test-Path "dist-inno") {
-    Remove-Item -Recurse -Force "dist-inno" -ErrorAction SilentlyContinue
-}
+# Preserve earlier versions for local rollback.
+Write-Host "[1/4] Preparing versioned output..." -ForegroundColor Gray
 New-Item -ItemType Directory -Path "dist-inno" -Force | Out-Null
 
 # 2. Build all workspaces + package unpacked Windows app
@@ -29,7 +26,7 @@ if ($LASTEXITCODE -ne 0) { throw "Notices generation failed." }
 
 Push-Location "apps\shell"
 try {
-    cmd.exe /c npx electron-builder --win --dir --config electron-builder.cjs
+    cmd.exe /c npx electron-builder --win --dir --config electron-builder.cjs --publish never
     if ($LASTEXITCODE -ne 0) { throw "Electron packaging failed." }
 } finally {
     Pop-Location
@@ -57,10 +54,10 @@ foreach ($path in $isccPaths) {
 }
 
 if (-not $isccPath) {
-    Write-Host "WARNING: ISCC.exe (Inno Setup 6) not found. Skipping Inno Setup compilation." -ForegroundColor Red
+    throw "Inno Setup 6 is required. Install ISCC.exe before building Windows setup."
 } else {
     Write-Host "Using ISCC at: $isccPath" -ForegroundColor Gray
-    & $isccPath installer.iss
+    & $isccPath "/DMyAppVersion=$version" installer.iss
     if ($LASTEXITCODE -ne 0) { throw "Inno Setup compilation failed." }
 }
 

@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest'
-import { scrollRibbonOnWheel } from '../src/renderer/ribbon-wheel'
+import { scrollRibbonOnWheel } from '../../../packages/ui/src/ribbon-wheel'
 
 const ribbon = (scrollWidth = 2000) => ({ scrollWidth, clientWidth: 900, scrollLeft: 0 })
 
@@ -49,6 +49,15 @@ describe('scrollRibbonOnWheel', () => {
       scrollRibbonOnWheel(wheel(el, init))
     }
     expect(el.scrollLeft).toBe(0)
+  })
+
+  it('honors line units, RTL and already handled gestures', () => {
+    const el = { ...ribbon(), matches: (selector: string) => selector === ':dir(rtl)' }
+    scrollRibbonOnWheel(wheel(el, { deltaMode: 1, deltaY: 3 }))
+    expect(el.scrollLeft).toBe(-48)
+    scrollRibbonOnWheel(wheel(el, { defaultPrevented: true }))
+    scrollRibbonOnWheel(wheel(el, { shiftKey: true }))
+    expect(el.scrollLeft).toBe(-48)
   })
 
   it('leaves the wheel to a list that scrolls itself', () => {

@@ -489,20 +489,6 @@ button {
   margin-right: 4px;
 }
 
-/* the tabs scroll sideways (no bar) when the window is narrower than the row */
-.ribbon-tab-scroller {
-  display: flex;
-  gap: 2px;
-  min-width: 0;
-  overflow-x: auto;
-  scrollbar-width: none;
-  -webkit-app-region: no-drag;
-}
-
-.ribbon-tab-scroller::-webkit-scrollbar {
-  display: none;
-}
-
 .ribbon-tab {
   flex-shrink: 0;
   white-space: nowrap;

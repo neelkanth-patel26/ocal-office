@@ -488,7 +488,7 @@ export function Ribbon({
           <div className="ribbon-group-items">
             <button
               type="button"
-              className={`rb-big ai-entry${aiOpen ? ' active' : ''}`}
+              className={`rb-big ai-entry ai-toggle ${aiOpen ? ' active' : ''}`}
               data-tip={t('aiOpenAssistant')}
               disabled={disabled}
               onMouseDown={(e) => e.preventDefault()}
